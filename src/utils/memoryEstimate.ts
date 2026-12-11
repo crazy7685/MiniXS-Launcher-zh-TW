@@ -282,7 +282,7 @@ export function estimateMemoryBudget({
     ramShortLabel = t("Comfortable");
   } else if (physicalRamGb >= 14.5) {
     ramSeverity = "warn";
-    ramStatusLabel = "Tight — keep 20–30 GB free on C:\\ with System Managed pagefile";
+    ramStatusLabel = t("Tight — keep 20–30 GB free on C:\\ with System Managed pagefile");
     ramShortLabel = t("Tight (16 GB)");
   } else {
     ramSeverity = "err";

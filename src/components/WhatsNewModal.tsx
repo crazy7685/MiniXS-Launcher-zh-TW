@@ -84,7 +84,7 @@ export function WhatsNewModal({
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Sparkles size={17} strokeWidth={1.75} style={{ color: "var(--accent)" }} />
             <h2 id="whats-new-title" className="modal-title" style={{ margin: 0 }}>
-              What&apos;s New
+              {t("What's New")}
             </h2>
           </div>
           <button
@@ -145,7 +145,7 @@ export function WhatsNewModal({
           <div className="whats-new-body">
             <div className="whats-new-meta-row">
               <span className="whats-new-ver mono">
-                {miniViTag ? `MiniXS ${miniViTag}` : "Latest MiniXS Build"}
+                {miniViTag ? `MiniXS ${miniViTag}` : t("Latest MiniXS Build")}
                 {miniViDate ? ` · ${miniViDate}` : ""}
               </span>
               <button
@@ -166,8 +166,7 @@ export function WhatsNewModal({
               </ul>
             ) : (
               <p className="whats-new-empty">
-                No plain-language highlights were included for this MiniXS build yet. You can view
-                the full changelog on GitHub.
+                {t("No plain-language highlights were included for this MiniXS build yet. You can view the full changelog on GitHub.")}
               </p>
             )}
           </div>
@@ -175,7 +174,7 @@ export function WhatsNewModal({
 
         <div className="modal-actions-row">
           <button type="button" className="btn btn-primary" onClick={onClose}>
-            Got it
+            {t("Got it")}
           </button>
         </div>
       </div>

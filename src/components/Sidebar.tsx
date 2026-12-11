@@ -97,7 +97,7 @@ export function Sidebar({
       icon: Play,
       hasUpdateDot: Boolean(miniViUpdateTag),
       title: miniViUpdateTag
-        ? `New MiniXS build available: ${miniViUpdateTag}`
+        ? t("New MiniXS build available: ${miniViUpdateTag}", { miniViUpdateTag })
         : undefined,
     },
     {
@@ -171,7 +171,7 @@ export function Sidebar({
             {launcherUpdate?.update_available && (
               <span
                 className="rail-dot-accent"
-                title={`MiniXS Launcher v${launcherUpdate.latest_version} available`}
+                title={t("MiniXS Launcher v${launcherUpdate.latest_version} available", { "launcherUpdate.latest_version": launcherUpdate.latest_version })}
                 aria-label={t("Launcher update available")}
               />
             )}
@@ -246,8 +246,8 @@ export function Sidebar({
             onClick={onInstallSelfUpdate}
             title={
               launcherUpdate.can_auto_update && isSessionActive
-                ? "Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured)."
-                : `Download, verify SHA-256, and restart into v${launcherUpdate.latest_version}`
+                ? t("Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured).")
+                : t("Download, verify SHA-256, and restart into v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })
             }
           >
             <Download size={13} />
@@ -255,17 +255,17 @@ export function Sidebar({
               {launcherUpdateProgress
                 ? `${Math.round(launcherUpdateProgress.percent)}% · ${
                     launcherUpdateProgress.stage === "verifying"
-                      ? "Verifying"
+                      ? t("Verifying")
                       : launcherUpdateProgress.stage === "installing"
-                      ? "Restarting"
-                      : "Updating"
+                      ? t("Restarting")
+                      : t("Updating")
                   }`
-                : `Update v${launcherUpdate.latest_version}`}
+                : t("Update v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })}
             </span>
           </button>
           {launcherUpdate.can_auto_update && isSessionActive && (
             <div className="rail-update-running-note">
-              Close the running game before updating the launcher.
+              {t("Close the running game before updating the launcher.")}
             </div>
           )}
         </div>
@@ -293,8 +293,8 @@ export function Sidebar({
           disabled={refreshingOnline}
           title={
             onlineCount !== null
-              ? "Users currently online in MiniXS Launcher (active in last 5 min) — click to refresh"
-              : "Online count unavailable — click to retry"
+              ? t("Users currently online in MiniXS Launcher (active in last 5 min) — click to refresh")
+              : t("Online count unavailable — click to retry")
           }
         >
           <span
@@ -304,10 +304,10 @@ export function Sidebar({
           />
           <span>
             {refreshingOnline
-              ? "Refreshing..."
+              ? t("Refreshing...")
               : onlineCount !== null
-              ? `${onlineCount} online`
-              : "Offline"}
+              ? t("${onlineCount} online", { onlineCount })
+              : t("Offline")}
           </span>
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -334,7 +334,7 @@ export function Sidebar({
             type="button"
             className="icon-btn"
             onClick={onToggleTheme}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
           >
             {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
           </button>

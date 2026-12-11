@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 /**
  * Plain-English "What's New" parser for GitHub Releases (both MiniVI-Launcher and MiniVI).
  *
@@ -187,9 +189,9 @@ export function parseWhatsNewBullets(
 }
 
 export const FALLBACK_LAUNCHER_HIGHLIGHTS: string[] = [
-  "Interactive Controls & Keybinds editor (controls.ini) in Settings: Auto physical-scancode mode + QWERTY / AZERTY / QWERTZ layout presets, click-to-rebind keyboard and mouse buttons, Scroll-Wheel Scope Zoom, and MiniXS v2.1.2-rc.7 FOV sliders (3rd/1st person on-foot & vehicle, synced with F10).",
-  "Contextual GPU Playability bar on Play: automatically checks live community results for your active GPU with direct filtered links to playability.minixs.dev (and degrades cleanly when offline or on zero-run GPUs).",
-  "KittyCat Rev 2 UX polish: high-visibility shader compilation wait notice (5–30 min on first launch/cache clear), prominent Doctor crash summary cards on Play & Lab Runs, persisted X-dismissable banners, clearer Saves/Cache labels, post-SDK install restart confirmation, Core Graphics grouping, collapsible Telemetry, and standardized Copied! feedback.",
-  "Native Linux get-mfg installer (SHA-256 verified MFGUnlocker v1.7.2 without Proton PowerShell) and clean vkd3d-proton skip for get-d3d12.",
-  "Completed MiniXS branding polish across the XS sidebar/updater monogram, MiniXS_Bot instructions, and minixs-report-*.zip bundles (with thanks to Kelvaroq at https://kelvaroq.eu and KittyCat).",
+  t("Interactive Controls & Keybinds editor (controls.ini) in Settings: Auto physical-scancode mode + QWERTY / AZERTY / QWERTZ layout presets, click-to-rebind keyboard and mouse buttons, Scroll-Wheel Scope Zoom, and MiniXS v2.1.2-rc.7 FOV sliders (3rd/1st person on-foot & vehicle, synced with F10)."),
+  t("Contextual GPU Playability bar on Play: automatically checks live community results for your active GPU with direct filtered links to playability.minixs.dev (and degrades cleanly when offline or on zero-run GPUs)."),
+  t("KittyCat Rev 2 UX polish: high-visibility shader compilation wait notice (5–30 min on first launch/cache clear), prominent Doctor crash summary cards on Play & Lab Runs, persisted X-dismissable banners, clearer Saves/Cache labels, post-SDK install restart confirmation, Core Graphics grouping, collapsible Telemetry, and standardized Copied! feedback."),
+  t("Native Linux get-mfg installer (SHA-256 verified MFGUnlocker v1.7.2 without Proton PowerShell) and clean vkd3d-proton skip for get-d3d12."),
+  t("Completed MiniXS branding polish across the XS sidebar/updater monogram, MiniXS_Bot instructions, and minixs-report-*.zip bundles (with thanks to Kelvaroq at https://kelvaroq.eu and KittyCat)."),
 ];

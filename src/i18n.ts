@@ -61,7 +61,9 @@ export function onLanguageChange(fn: () => void): () => void {
   };
 }
 
-/** 插值：t("Hello {name}", { name: "Gao" }) */
+/** 插值：t("Hello {name}", { name: "Gao" })；也支援字典裡 ${var} 形式的 key，
+ *  例如 t("${selectedGpu.name} does not support...", { "selectedGpu.name": "RTX 5080" })。
+ *  先換 ${var} 再換 {var}，避免 ${var} 換完留下殘留的 $。 */
 export function t(source: string, vars?: Record<string, string | number>): string {
   let out = source;
   if (currentLanguage === "zh-TW") {
@@ -69,6 +71,7 @@ export function t(source: string, vars?: Record<string, string | number>): strin
   }
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
+      out = out.split(`\${${k}}`).join(String(v));
       out = out.split(`{${k}}`).join(String(v));
     }
   }

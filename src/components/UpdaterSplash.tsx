@@ -133,16 +133,16 @@ export function UpdaterSplashCard({
           <div className="updater-progress-meta mono">
             <span>
               {stage === "checking"
-                ? "Checking GitHub Releases"
+                ? t("Checking GitHub Releases")
                 : stage === "downloading"
-                ? "Downloading verified release"
+                ? t("Downloading verified release")
                 : stage === "verifying"
-                ? "SHA-256 integrity check"
+                ? t("SHA-256 integrity check")
                 : stage === "installing"
-                ? "Applying update"
+                ? t("Applying update")
                 : stage === "ready"
-                ? "Up to date"
-                : "Skipped"}
+                ? t("Up to date")
+                : t("Skipped")}
             </span>
             {!isIndeterminate && <span>{clampedPct}%</span>}
           </div>
@@ -152,10 +152,10 @@ export function UpdaterSplashCard({
       <div className="updater-footer">
         {footerNote ??
           (stage === "installing"
-            ? "MiniXS Launcher will close briefly and reopen in the foreground."
+            ? t("MiniXS Launcher will close briefly and reopen in the foreground.")
             : stage === "downloading" || stage === "verifying"
-            ? "Please keep this window open — restarting automatically once verified."
-            : "Checking for the latest launcher build...")}
+            ? t("Please keep this window open — restarting automatically once verified.")
+            : t("Checking for the latest launcher build..."))}
       </div>
     </div>
   );
@@ -190,14 +190,14 @@ export function mapProgressToSplashProps(
 
   const headline =
     stage === "verifying"
-      ? "Verifying checksum..."
+      ? t("Verifying checksum...")
       : stage === "installing"
-      ? "Installing update & restarting..."
+      ? t("Installing update & restarting...")
       : stage === "error"
-      ? "Update failed"
+      ? t("Update failed")
       : targetVersion
-      ? `Downloading v${targetVersion}...`
-      : "Downloading update...";
+      ? t("Downloading v{version}...", { version: targetVersion })
+      : t("Downloading update...");
 
   return {
     stage,
@@ -211,8 +211,8 @@ export function mapProgressToSplashProps(
 
 export function StartupUpdaterWindow() {
   const [stage, setStage] = useState<UpdaterVisualStage>("checking");
-  const [headline, setHeadline] = useState("Checking for updates...");
-  const [detail, setDetail] = useState("Connecting to GitHub Releases");
+  const [headline, setHeadline] = useState(t("Checking for updates..."));
+  const [detail, setDetail] = useState(t("Connecting to GitHub Releases"));
   const [percent, setPercent] = useState<number | null>(null);
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
   const [targetVersion, setTargetVersion] = useState<string | null>(null);
@@ -272,8 +272,8 @@ export function StartupUpdaterWindow() {
         latestVer = updateInfo.latest_version;
         setTargetVersion(updateInfo.latest_version);
         setStage("downloading");
-        setHeadline(`Downloading v${updateInfo.latest_version}...`);
-        setDetail("Preparing verified Windows update...");
+        setHeadline(t("Downloading v{version}...", { version: updateInfo.latest_version }));
+        setDetail(t("Preparing verified Windows update..."));
         setPercent(4);
         try {
           await api.installSelfUpdate(updateInfo);
@@ -282,7 +282,7 @@ export function StartupUpdaterWindow() {
         } catch (e) {
           if (cancelled) return;
           setStage("error");
-          setHeadline("Could not install update");
+          setHeadline(t("Could not install update"));
           setDetail(String(e).slice(0, 96));
           setPercent(100);
           window.setTimeout(() => {
@@ -293,11 +293,11 @@ export function StartupUpdaterWindow() {
       }
 
       setStage("ready");
-      setHeadline("Starting MiniXS Launcher...");
+      setHeadline(t("Starting MiniXS Launcher..."));
       setDetail(
         updateInfo?.current_version
-          ? `v${updateInfo.current_version} is up to date`
-          : "Launching..."
+          ? t("v{version} is up to date", { version: updateInfo.current_version })
+          : t("Launching...")
       );
       setPercent(100);
       window.setTimeout(() => {

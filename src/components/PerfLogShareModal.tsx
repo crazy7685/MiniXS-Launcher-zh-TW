@@ -37,8 +37,8 @@ export function PerfLogShareModal({
   const isCrash = c?.exit_status === "crash" || isDeviceRemoved;
 
   const headline = isPrompt
-    ? "Help improve MiniXS?"
-    : "Share Anonymized Performance Log";
+    ? t("Help improve MiniXS?")
+    : t("Share Anonymized Performance Log");
 
   const description = isPrompt && c
     ? isCrash
@@ -46,7 +46,7 @@ export function PerfLogShareModal({
           c.duration_secs >= 60 ? ` after ${mins}m` : ` after ${c.duration_secs}s`
         }. Share an anonymized performance log (no usernames or file paths) so we can fix it faster.`
       : `Share an anonymized performance log from your ${mins}m run (no usernames or file paths) to help improve MiniXS FPS, VRAM, and stability.`
-    : "Upload a redacted diagnostic log slice (max 190 KB — usernames, drive paths, UNC paths, and custom redactions are stripped automatically) to help improve MiniXS performance and stability.";
+    : t("Upload a redacted diagnostic log slice (max 190 KB — usernames, drive paths, UNC paths, and custom redactions are stripped automatically) to help improve MiniXS performance and stability.");
 
   return (
     <div
@@ -94,7 +94,7 @@ export function PerfLogShareModal({
         ) : (
           target.sourceLabel && (
             <div className="perf-share-meta mono">
-              <span>Source: {target.sourceLabel}</span>
+              <span>{t("Source: {label}", { label: target.sourceLabel })}</span>
             </div>
           )
         )}
@@ -133,7 +133,7 @@ export function PerfLogShareModal({
             onClick={() => onShare(note, false)}
           >
             <Send size={13} />
-            <span>{submitting ? "Sharing..." : error ? "Retry Share" : "Share Log"}</span>
+            <span>{submitting ? t("Sharing...") : error ? t("Retry Share") : t("Share Log")}</span>
           </button>
 
           {isPrompt ? (
@@ -145,7 +145,7 @@ export function PerfLogShareModal({
                 onClick={() => onShare(note, true)}
                 title={t("Share this log and automatically share future 5m+ or crash logs")}
               >
-                Always Share (5m+ runs)
+                {t("Always Share (5m+ runs)")}
               </button>
               <button
                 type="button"
@@ -153,7 +153,7 @@ export function PerfLogShareModal({
                 disabled={submitting}
                 onClick={onDismiss}
               >
-                Not Now
+                {t("Not Now")}
               </button>
               <button
                 type="button"
@@ -161,7 +161,7 @@ export function PerfLogShareModal({
                 disabled={submitting}
                 onClick={onDontAskAgain}
               >
-                Don&apos;t Ask Again
+                {t("Don't Ask Again")}
               </button>
             </>
           ) : (
@@ -171,16 +171,16 @@ export function PerfLogShareModal({
               disabled={submitting}
               onClick={onDismiss}
             >
-              Cancel
+              {t("Cancel")}
             </button>
           )}
         </div>
 
         <p className="modal-footer-note">
-          Auto-strips Windows usernames, drive/UNC paths, and custom redactions before upload.
+          {t("Auto-strips Windows usernames, drive/UNC paths, and custom redactions before upload.")}
           {isPrompt
-            ? " You can change this anytime in Settings."
-            : " Logs over 190 KB are smart-sliced to keep startup, errors/warnings, FPS/VRAM samples, and tail."}
+            ? " " + t("You can change this anytime in Settings.")
+            : " " + t("Logs over 190 KB are smart-sliced to keep startup, errors/warnings, FPS/VRAM samples, and tail.")}
         </p>
       </div>
     </div>

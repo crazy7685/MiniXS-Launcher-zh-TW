@@ -158,21 +158,21 @@ function resolveNavTab(raw?: string | null): NavTab | null {
 function defaultSecondaryTabLabel(tab: NavTab): string {
   switch (tab) {
     case "lab":
-      return "Open Lab Runs";
+      return t("Open Lab Runs");
     case "settings":
-      return "Open Settings";
+      return t("Open Settings");
     case "mods":
-      return "Open Mods";
+      return t("Open Mods");
     case "saves":
-      return "Open Saves";
+      return t("Open Saves");
     case "setup":
-      return "Open Setup";
+      return t("Open Setup");
     case "logs":
-      return "Open Logs";
+      return t("Open Logs");
     case "tester":
-      return "Open QA & Feedback";
+      return t("Open QA & Feedback");
     default:
-      return "Open Play";
+      return t("Open Play");
   }
 }
 
@@ -227,7 +227,7 @@ function statusMeta(
     case "helper_running":
       return { label: status.task_label, dot: "busy" };
     case "exited_with_error":
-      return { label: `Exited with error (${status.exit_code ?? "?"})`, dot: "err" };
+      return { label: t("Exited with error (${status.exit_code ?? \"?\"})", { 'status.exit_code ?? "?"': String(status.exit_code ?? "?") }), dot: "err" };
     default:
       return ready
         ? { label: t("Ready to play"), dot: "ok" }
@@ -498,11 +498,11 @@ export function PlayView({
   const summaryParts = [
     s.console_profile === "series-s"
       ? s.series_s_res === "native"
-        ? "Series S (Native)"
-        : `Series S (${s.series_s_res}p)`
+        ? t("Series S (Native)")
+        : t("Series S (${s.series_s_res}p)", { "s.series_s_res": s.series_s_res })
       : `Series X (${
           s.resolution === "native"
-            ? "Native"
+            ? t("Native")
             : s.resolution === "1080to1440"
             ? "1080p->1440p"
             : s.resolution === "4k"
@@ -510,30 +510,30 @@ export function PlayView({
             : "1440p"
         })`,
     s.upscaler === "dlss"
-      ? `DLSS ${s.dlss_mode}`
+      ? t("DLSS ${s.dlss_mode}", { "s.dlss_mode": s.dlss_mode })
       : s.upscaler === "fsr"
-      ? "FSR"
-      : "No upscaler",
+      ? t("FSR")
+      : t("No upscaler"),
     s.frame_gen === "off"
-      ? "FG Off"
+      ? t("FG Off")
       : s.frame_gen_type === "xess"
-      ? `XeFG ${s.frame_gen}`
-      : `FG ${s.frame_gen}`,
+      ? t("XeFG ${s.frame_gen}", { "s.frame_gen": s.frame_gen })
+      : t("FG ${s.frame_gen}", { "s.frame_gen": s.frame_gen }),
     s.ray_tracing_mode === "hw"
-      ? "HW-RT (DXR 1.1)"
+      ? t("HW-RT (DXR 1.1)")
       : !isV2Build && (s.ray_tracing_mode === "sw" || (s.ray_tracing && s.ray_tracing_mode !== "off"))
-      ? "SW-RT"
-      : "RT Off",
+      ? t("SW-RT")
+      : t("RT Off"),
     ...(isV2Build && s.hdr ? ["HDR"] : []),
     ...(isV2Build
-      ? [s.stream_budget_mb ? `${s.stream_budget_mb} MB budget` : "Auto budget"]
+      ? [s.stream_budget_mb ? t("${s.stream_budget_mb} MB budget", { "s.stream_budget_mb": s.stream_budget_mb }) : t("Auto budget")]
       : []),
-    s.fps_limit >= 1000 ? "Uncapped" : `${s.fps_limit} FPS`,
+    s.fps_limit >= 1000 ? t("Uncapped") : t("${s.fps_limit} FPS", { "s.fps_limit": s.fps_limit }),
     s.mouse_keyboard
-      ? "Keyboard + Mouse"
+      ? t("Keyboard + Mouse")
       : isV2Build
-      ? "Controller (Auto)"
-      : "Controller",
+      ? t("Controller (Auto)")
+      : t("Controller"),
   ];
 
   const cleanReleaseNotes = (raw: string): string[] => {
@@ -626,23 +626,23 @@ export function PlayView({
       remoteTop?.badge?.trim() ||
       (remoteTop
         ? bannerColor === "red"
-          ? "MINIXS · CRITICAL ADVISORY"
-          : "MINIXS · ANNOUNCEMENT"
-        : "PORTWATCH LAB · HELP BENCHMARK MINIXS");
+          ? t("MINIXS · CRITICAL ADVISORY")
+          : t("MINIXS · ANNOUNCEMENT")
+        : t("PORTWATCH LAB · HELP BENCHMARK MINIXS"));
     const heroHeadline = remoteTop
       ? remoteTop.title?.trim() || remoteTop.message.trim()
-      : "MiniXS v2.0.0 is live! Help us climb the PortWatch leaderboard.";
+      : t("MiniXS v2.0.0 is live! Help us climb the PortWatch leaderboard.");
     const heroSubtitle = remoteTop
       ? remoteTop.title?.trim()
         ? remoteTop.message?.trim() || null
         : null
-      : "Run a 1+ minute Lab Run and submit your results for MiniXS on PortWatch Lab so players can see real FPS, RAM & VRAM numbers on your GPU.";
+      : t("Run a 1+ minute Lab Run and submit your results for MiniXS on PortWatch Lab so players can see real FPS, RAM & VRAM numbers on your GPU.");
 
     const rawCtaUrl = remoteTop ? remoteTop.cta_url?.trim() || "" : PORTWATCH_LAB_URL;
     const heroCtaUrl =
       rawCtaUrl.startsWith("https://") || rawCtaUrl.startsWith("http://") ? rawCtaUrl : null;
     const heroCtaLabel = remoteTop
-      ? remoteTop.cta_label?.trim() || (heroCtaUrl ? "Learn More" : null)
+      ? remoteTop.cta_label?.trim() || (heroCtaUrl ? t("Learn More") : null)
       : "Open PortWatch Lab";
 
     const heroSecondaryTab: NavTab | null = remoteTop
@@ -757,7 +757,7 @@ export function PlayView({
     const inlineSize = resolveBannerSize(gb.size, gb.severity, "normal");
     const rawUrl = gb.cta_url?.trim() || "";
     const ctaUrl = rawUrl.startsWith("https://") || rawUrl.startsWith("http://") ? rawUrl : null;
-    const ctaLabel = gb.cta_label?.trim() || (ctaUrl ? "Learn More" : null);
+    const ctaLabel = gb.cta_label?.trim() || (ctaUrl ? t("Learn More") : null);
     const secTab = resolveNavTab(gb.secondary_tab);
     const secLabel = secTab ? gb.secondary_label?.trim() || defaultSecondaryTabLabel(secTab) : null;
 
@@ -887,10 +887,10 @@ export function PlayView({
               <div className="gpu-compat-body">
                 <div className="gpu-compat-title-row">
                   <span className="gpu-compat-tag mono">
-                    GPU WARNING · FEATURE LEVEL 12_2 REQUIRED
+                    {t("GPU WARNING · FEATURE LEVEL 12_2 REQUIRED")}
                   </span>
                   <strong className="gpu-compat-title">
-                    {selectedGpu.name} does not support DirectX 12 Mesh Shaders
+                    {t("${selectedGpu.name} does not support DirectX 12 Mesh Shaders", { "selectedGpu.name": selectedGpu.name })}
                   </strong>
                 </div>
                 <p className="gpu-compat-desc">
@@ -914,7 +914,7 @@ export function PlayView({
                     className="btn"
                     onClick={() => onNavigate("settings")}
                   >
-                    Switch GPU
+                    {t("Switch GPU")}
                   </button>
                 )}
                 <button
@@ -960,7 +960,7 @@ export function PlayView({
                     <div className="update-banner-sub">
                       <span>
                         {miniViUpdateSummary ??
-                          "Latest stable MiniXS release verified via SHA-256."}
+                          t("Latest stable MiniXS release verified via SHA-256.")}
                       </span>
                       {miniViUpdateRelease.body?.trim() && (
                         <button
@@ -973,7 +973,7 @@ export function PlayView({
                           ) : (
                             <ChevronRight size={13} strokeWidth={1.75} />
                           )}
-                          <span>{showMiniViNotes ? "Hide notes" : "Release notes"}</span>
+                          <span>{showMiniViNotes ? t("Hide notes") : t("Release notes")}</span>
                         </button>
                       )}
                       <button
@@ -1005,17 +1005,17 @@ export function PlayView({
                       onClick={handleDownloadAndSwitchMiniVi}
                       title={
                         installedMiniViUpdateBuild
-                          ? `Switch active build to ${miniViUpdateRelease.tag_name}`
-                          : `Download ${miniViUpdateRelease.tag_name}, verify SHA-256, and select it`
+                          ? t("Switch active build to ${miniViUpdateRelease.tag_name}", { "miniViUpdateRelease.tag_name": miniViUpdateRelease.tag_name })
+                          : t("Download ${miniViUpdateRelease.tag_name}, verify SHA-256, and select it", { "miniViUpdateRelease.tag_name": miniViUpdateRelease.tag_name })
                       }
                     >
                       <Download size={14} strokeWidth={1.75} />
                       <span>
                         {isInstallingMiniViUpdate
-                          ? buildProgress?.message || "Downloading & verifying..."
+                          ? buildProgress?.message || t("Downloading & verifying...")
                           : installedMiniViUpdateBuild
-                          ? `Switch to ${miniViUpdateRelease.tag_name}`
-                          : "Download & Switch"}
+                          ? t("Switch to ${miniViUpdateRelease.tag_name}", { "miniViUpdateRelease.tag_name": miniViUpdateRelease.tag_name })
+                          : t("Download & Switch")}
                       </span>
                     </button>
                   </div>
@@ -1048,7 +1048,7 @@ export function PlayView({
                     <div className="update-banner-sub">
                       <span>
                         {launcherUpdateSummary ??
-                          "Includes the latest launcher fixes, telemetry, and compatibility updates."}
+                          t("Includes the latest launcher fixes, telemetry, and compatibility updates.")}
                       </span>
                       {launcherUpdate.notes?.trim() && (
                         <button
@@ -1061,7 +1061,7 @@ export function PlayView({
                           ) : (
                             <ChevronRight size={13} strokeWidth={1.75} />
                           )}
-                          <span>{showLauncherNotes ? "Hide notes" : "Release notes"}</span>
+                          <span>{showLauncherNotes ? t("Hide notes") : t("Release notes")}</span>
                         </button>
                       )}
                       <button
@@ -1096,10 +1096,10 @@ export function PlayView({
                       onClick={onInstallSelfUpdate}
                       title={
                         launcherUpdate.can_auto_update && isBusy
-                          ? "Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured)."
+                          ? t("Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured).")
                           : launcherUpdate.can_auto_update
-                          ? `Download, verify SHA-256, and restart into v${launcherUpdate.latest_version}`
-                          : `Open release page for v${launcherUpdate.latest_version}`
+                          ? t("Download, verify SHA-256, and restart into v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })
+                          : t("Open release page for v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })
                       }
                     >
                       <Download size={14} strokeWidth={1.75} />
@@ -1107,8 +1107,8 @@ export function PlayView({
                         {launcherUpdateProgress
                           ? launcherUpdateProgress.message
                           : launcherUpdate.can_auto_update
-                          ? "Update & Restart"
-                          : `Open v${launcherUpdate.latest_version}`}
+                          ? t("Update & Restart")
+                          : t("Open v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })}
                       </span>
                     </button>
                   </div>
@@ -1118,8 +1118,7 @@ export function PlayView({
                   <div className="update-banner-running-note" role="status">
                     <AlertTriangle size={13} strokeWidth={1.75} />
                     <span>
-                      Close the running game before updating the launcher (otherwise active session
-                      logs/telemetry won&apos;t be captured).
+                      {t("Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured).")}
                     </span>
                   </div>
                 )}
@@ -1140,15 +1139,15 @@ export function PlayView({
               <FlaskConical size={16} strokeWidth={1.9} className="lab-ready-icon" />
               <div>
                 <strong className="lab-ready-title">
-                  PortWatch Lab run recorded &mdash; ready to submit!
+                  {t("PortWatch Lab run recorded — ready to submit!")}
                 </strong>
                 <div className="lab-ready-sub mono">
                   {labRunReady.minivi_version}
                   {" · "}
-                  {labRunReady.preset === "portwatch-rt" ? "RT On" : "RT Off"}
-                  {labRunReady.avg_fps != null ? ` · ${labRunReady.avg_fps.toFixed(1)} FPS avg` : ""}
-                  {` · ${Math.max(1, Math.round(labRunReady.duration_secs / 60))}m recorded`}
-                  {labRunReady.presentmon_ready ? " · PresentMon CSV Ready" : ""}
+                  {labRunReady.preset === "portwatch-rt" ? t("RT On") : t("RT Off")}
+                  {labRunReady.avg_fps != null ? " " + t("· ${labRunReady.avg_fps.toFixed(1)} FPS avg", { "labRunReady.avg_fps.toFixed(1)": labRunReady.avg_fps.toFixed(1) }) : ""}
+                  {" " + t("· ${Math.max(1, Math.round(labRunReady.duration_secs / 60))}m recorded", { "Math.max(1, Math.round(labRunReady.duration_secs / 60))": Math.max(1, Math.round(labRunReady.duration_secs / 60)) })}
+                  {labRunReady.presentmon_ready ? " " + t("· PresentMon CSV Ready") : ""}
                 </div>
               </div>
             </div>
@@ -1158,7 +1157,7 @@ export function PlayView({
                 className="btn btn-primary"
                 onClick={() => onOpenLabRunReady(labRunReady.run_id)}
               >
-                Open Lab Runs
+                {t("Open Lab Runs")}
               </button>
               <button
                 type="button"
@@ -1187,7 +1186,7 @@ export function PlayView({
               onClick={() => onNavigate("setup")}
               style={{ flexShrink: 0 }}
             >
-              View Setup
+              {t("View Setup")}
             </button>
             <button
               type="button"
@@ -1274,7 +1273,7 @@ export function PlayView({
                 }}
                 onClick={() => onNavigate("settings")}
               >
-                Configure
+                {t("Configure")}
               </button>
             </div>
           </div>
@@ -1340,7 +1339,7 @@ export function PlayView({
                     title={t("Capture full-resolution PNG screenshot of MiniXS (or press F12 in-game)")}
                   >
                     <Camera size={13} />
-                    <span>{capturingScreenshot ? "Saving..." : "F12 Shot"}</span>
+                    <span>{capturingScreenshot ? t("Saving...") : t("F12 Shot")}</span>
                   </button>
                   {presentMonRecording.active ? (
                     <button
@@ -1353,8 +1352,8 @@ export function PlayView({
                       <span className="pm-rec-dot" aria-hidden="true" />
                       <span className="mono">
                         {togglingPresentMon
-                          ? "Stopping..."
-                          : `Recording · ${recordingElapsedLabel} (Stop F9)`}
+                          ? t("Stopping...")
+                          : t("Recording · ${recordingElapsedLabel} (Stop F9)", { "recordingElapsedLabel": recordingElapsedLabel })}
                       </span>
                     </button>
                   ) : (
@@ -1367,7 +1366,7 @@ export function PlayView({
                     >
                       <Activity size={13} />
                       <span>
-                        {togglingPresentMon ? "Starting..." : "Start PresentMon (F9)"}
+                        {togglingPresentMon ? t("Starting...") : t("Start PresentMon (F9)")}
                       </span>
                     </button>
                   )}
@@ -1394,12 +1393,12 @@ export function PlayView({
               <Download size={15} strokeWidth={2.1} />
               <span>
                 {installingReleaseTag
-                  ? `Downloading ${installingReleaseTag}...`
+                  ? t("Downloading ${installingReleaseTag}...", { "installingReleaseTag": installingReleaseTag })
                   : recommendedRelease
-                  ? `Download MiniXS ${recommendedRelease.tag_name}`
+                  ? t("Download MiniXS ${recommendedRelease.tag_name}", { "recommendedRelease.tag_name": recommendedRelease.tag_name })
                   : releasesLoading
-                  ? "Checking MiniXS Releases..."
-                  : "Download MiniXS v2.1.0"}
+                  ? t("Checking MiniXS Releases...")
+                  : t("Download MiniXS v2.1.0")}
               </span>
             </button>
           ) : (
@@ -1435,8 +1434,8 @@ export function PlayView({
               disabled={isBusy}
               title={
                 isBusy
-                  ? "Stop the running game or task before switching MiniXS builds"
-                  : "Switch installed MiniXS build or choose '+ Download another build...'"
+                  ? t("Stop the running game or task before switching MiniXS builds")
+                  : t("Switch installed MiniXS build or choose '+ Download another build...'")
               }
             >
               {config.builds.length === 0 ? (
@@ -1489,10 +1488,10 @@ export function PlayView({
               }
               onClick={onAutoTuneForPc}
               disabled={isBusy || autoTuning}
-              title={`Automatically tune resolution, RT, DXGI Auto Stream Budget, and Frame Generation backend for ${selectedGpu.name} (${selectedGpu.vram_gb_label} / ${hardware.system_ram_gb_label} RAM)`}
+              title={t("Automatically tune resolution, RT, DXGI Auto Stream Budget, and Frame Generation backend for ${selectedGpu.name} (${selectedGpu.vram_gb_label} / ${hardware.system_ram_gb_label} RAM)", { "selectedGpu.name": selectedGpu.name, "selectedGpu.vram_gb_label": selectedGpu.vram_gb_label, "hardware.system_ram_gb_label": hardware.system_ram_gb_label })}
             >
               <Sparkles size={13} />
-              <span>{autoTuning ? "Tuning..." : "Auto-Tune for My PC"}</span>
+              <span>{autoTuning ? t("Tuning...") : t("Auto-Tune for My PC")}</span>
             </button>
           )}
 
@@ -1522,7 +1521,7 @@ export function PlayView({
             {playabilityAction.mode === "matched" ? (
               <span className="playability-action-summary mono">
                 {playabilityAction.matched.avg_fps > 0
-                  ? `${playabilityAction.matched.avg_fps.toFixed(1)} FPS avg`
+                  ? t("${playabilityAction.matched.avg_fps.toFixed(1)} FPS avg", { "playabilityAction.matched.avg_fps.toFixed(1)": playabilityAction.matched.avg_fps.toFixed(1) })
                   : null}
                 {playabilityAction.matched.avg_fps > 0 && playabilityAction.matched.grade
                   ? " · "
@@ -1542,8 +1541,8 @@ export function PlayView({
               onClick={() => onOpenExternalUrl(playabilityAction.primaryUrl)}
               title={
                 playabilityAction.mode === "matched"
-                  ? `View community MiniXS benchmarks for ${playabilityAction.matched.gpu}`
-                  : "Browse community MiniXS benchmarks for all GPUs"
+                  ? t("View community MiniXS benchmarks for ${playabilityAction.matched.gpu}", { "playabilityAction.matched.gpu": playabilityAction.matched.gpu })
+                  : t("Browse community MiniXS benchmarks for all GPUs")
               }
             >
               <ExternalLink size={12} strokeWidth={2} />
@@ -1568,7 +1567,7 @@ export function PlayView({
             <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
               No MiniXS build installed yet &mdash; click{" "}
               <strong>
-                {recommendedRelease ? `Download MiniXS ${recommendedRelease.tag_name}` : "Download MiniXS v2.1.0"}
+                {recommendedRelease ? t("Download MiniXS ${recommendedRelease.tag_name}", { "recommendedRelease.tag_name": recommendedRelease.tag_name }) : t("Download MiniXS v2.1.0")}
               </strong>{" "}
               to install automatically, or pick a <strong>{t("Local Exe")}</strong>.
             </span>
@@ -1578,17 +1577,17 @@ export function PlayView({
               style={{ fontSize: 11.5, color: "var(--text-muted)" }}
               title={t("Shaders compile automatically in the background and stay cached across launches.")}
             >
-              Shaders compile in the background on new builds (2&ndash;3 min); repeat launches start fast.
+              {t("Shaders compile in the background on new builds (2–3 min); repeat launches start fast.")}
             </span>
           )}
           {!preflight.ready_to_play && activeBuild && (
             <button type="button" className="btn" onClick={() => onNavigate("setup")}>
-              Finish Setup
+              {t("Finish Setup")}
             </button>
           )}
           {isErrorStatus && !showStatusPill && (
             <button type="button" className="btn" onClick={() => onNavigate("logs")}>
-              Inspect Crash Log
+              {t("Inspect Crash Log")}
             </button>
           )}
           {!remoteTopAdvisory && !showTopAnnouncement && (
@@ -1625,7 +1624,7 @@ export function PlayView({
                 <span>{t("Compiling Shaders & Pipelines")}</span>
               </div>
               <span className="mono" style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
-                Active session
+                {t("Active session")}
               </span>
             </div>
             <div className="preload-track" role="progressbar" aria-label={t("Shader compilation in progress")}>
@@ -1671,7 +1670,7 @@ export function PlayView({
                   }}
                 >
                   {copiedDoctorCrash ? <Check size={13} /> : <Copy size={13} />}
-                  <span>{copiedDoctorCrash ? "Copied!" : "Copy Report"}</span>
+                  <span>{copiedDoctorCrash ? t("Copied!") : t("Copy Report")}</span>
                 </button>
               )}
               {onExportReportZip && (
@@ -1732,7 +1731,7 @@ export function PlayView({
                 onClick={onApplyNvShaderHeap}
                 title={nvShaderHeapWarning.detail}
               >
-                Apply Shader Heap Fix (Admin)
+                {t("Apply Shader Heap Fix (Admin)")}
               </button>
               <button
                 type="button"
@@ -1770,9 +1769,9 @@ export function PlayView({
                   <Info size={15} strokeWidth={1.9} style={{ color: "var(--accent)", flexShrink: 0, marginTop: 1 }} />
                   <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                     <strong style={{ color: "var(--text-primary)" }}>
-                      8 GB VRAM / 16 GB RAM Safe Profile active
+                      {t("8 GB VRAM / 16 GB RAM Safe Profile active")}
                     </strong>{" "}
-                    (Series S &middot; {selectedGpu.supports_dlss ? "DLSS Quality" : "FSR Quality"} &middot; RT Off &middot;{" "}
+                    (Series S &middot; {selectedGpu.supports_dlss ? t("DLSS Quality") : t("FSR Quality")} &middot; {t("RT Off")} &middot;{" "}
                     {config.launch_settings.stream_budget_mb ? (
                       <span className="mono">
                         --stream-budget {config.launch_settings.stream_budget_mb}
@@ -1803,7 +1802,7 @@ export function PlayView({
                       onClick={onApplySafeNvProfile}
                       title={t("Runs nv-profile --mb 1024 via UAC Administrator prompt (recommended for 8 GB VRAM + 16 GB RAM NVIDIA PCs)")}
                     >
-                      Apply nv-profile --mb 1024 (Admin)
+                      {t("Apply nv-profile --mb 1024 (Admin)")}
                     </button>
                   )
                 )}
@@ -1829,7 +1828,7 @@ export function PlayView({
                 <Sparkles size={15} strokeWidth={1.9} style={{ color: "var(--accent)", flexShrink: 0, marginTop: 1 }} />
                 <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                   <strong style={{ color: "var(--text-primary)" }}>
-                    8 GB VRAM + 16 GB RAM rig detected ({selectedGpu.vram_gb_label} / {hardware.system_ram_gb_label}):
+                    {t("8 GB VRAM + 16 GB RAM rig detected (${selectedGpu.vram_gb_label} / ${hardware.system_ram_gb_label}):", { "selectedGpu.vram_gb_label": selectedGpu.vram_gb_label, "hardware.system_ram_gb_label": hardware.system_ram_gb_label })}
                   </strong>{" "}
                   Switch in 1 click to the <strong>{t("8 GB VRAM / 16 GB RAM Safe")}</strong> profile
                   (Series S, {selectedGpu.supports_dlss ? "DLSS" : "FSR"} Quality,{" "}
@@ -1843,7 +1842,7 @@ export function PlayView({
                   style={{ height: 27, padding: "0 11px", fontSize: 11.5 }}
                   onClick={() => onSelectProfile("safe-8gb-16gb")}
                 >
-                  Apply 8 GB / 16 GB Safe Profile
+                  {t("Apply 8 GB / 16 GB Safe Profile")}
                 </button>
                 <button
                   type="button"
@@ -1877,7 +1876,7 @@ export function PlayView({
                 />
                 <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                   <strong style={{ color: "var(--text-primary)" }}>
-                    PortWatch Lab Isolation Active:
+                    {t("PortWatch Lab Isolation Active:")}
                   </strong>{" "}
                   Custom settings &amp; mods are temporarily bypassed for clean Lab reports (
                   <span className="mono">LARP_NO_MODS=1</span>) and automatically restored when you
@@ -1901,7 +1900,7 @@ export function PlayView({
                   />
                   <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                     <strong style={{ color: "var(--text-primary)" }}>
-                      winmm.dll proxy detected beside MiniXS.exe:
+                      {t("winmm.dll proxy detected beside MiniXS.exe:")}
                     </strong>{" "}
                     Windows loads <span className="mono">winmm.dll</span> even with{" "}
                     <span className="mono">LARP_NO_MODS=1</span>, so clean PortWatch Lab launches
@@ -1916,7 +1915,7 @@ export function PlayView({
                     disabled={modsBusy}
                     onClick={onDisableWinmmProxy}
                   >
-                    {modsBusy ? "Disabling..." : "Disable winmm.dll (Safe Rename)"}
+                    {modsBusy ? t("Disabling...") : t("Disable winmm.dll (Safe Rename)")}
                   </button>
                 )}
               </div>
@@ -1953,7 +1952,7 @@ export function PlayView({
                 />
                 <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                   <strong style={{ color: "var(--text-primary)" }}>
-                    Lab Run selected — Silent PresentMon capture isn&apos;t enabled yet.
+                    {t("Lab Run selected — Silent PresentMon capture isn't enabled yet.")}
                   </strong>{" "}
                   One-time setup: adds your Windows user to{" "}
                   <span className="mono">{t("Performance Log Users")}</span> so Lab Runs record frametimes
@@ -1967,7 +1966,7 @@ export function PlayView({
                   style={{ height: 27, padding: "0 11px", fontSize: 11.5 }}
                   onClick={onGrantPresentMonEtw}
                 >
-                  Enable Silent PresentMon Capture (one-time)
+                  {t("Enable Silent PresentMon Capture (one-time)")}
                 </button>
                 <button
                   type="button"
@@ -2047,7 +2046,7 @@ export function PlayView({
                   checked={dontShowColdForVersion}
                   onChange={(e) => setDontShowColdForVersion(e.target.checked)}
                 />
-                <span>Don&apos;t show again for {activeBuildVersion}</span>
+                <span>{t("Don't show again for ${activeBuildVersion}", { "activeBuildVersion": activeBuildVersion })}</span>
               </label>
               <div className="cold-warmup-actions">
                 <button
@@ -2062,7 +2061,7 @@ export function PlayView({
                     }
                   }}
                 >
-                  Got it
+                  {t("Got it")}
                 </button>
               </div>
             </div>
@@ -2087,7 +2086,7 @@ export function PlayView({
             style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
-              <strong>Launcher Advisory (v{launcherVersion})</strong>
+              <strong>{t("Launcher Advisory (v${launcherVersion})", { "launcherVersion": launcherVersion })}</strong>
               <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                 {launcherSelfWarning}
               </span>
@@ -2105,15 +2104,15 @@ export function PlayView({
                     onClick={onInstallSelfUpdate}
                     title={
                       launcherUpdate.can_auto_update && isBusy
-                        ? "Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured)."
+                        ? t("Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured).")
                         : undefined
                     }
                   >
-                    Update to v{launcherUpdate.latest_version}
+                    {t("Update to v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })}
                   </button>
                   {launcherUpdate.can_auto_update && isBusy && (
                     <span style={{ fontSize: 11, color: "var(--warn)" }}>
-                      Close the running game before updating the launcher.
+                      {t("Close the running game before updating the launcher.")}
                     </span>
                   )}
                 </div>
@@ -2144,12 +2143,12 @@ export function PlayView({
             <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 260 }}>
               <strong>
                 {activeBuildWarningText
-                  ? `Warning: Installed build ${activeBuild.version} has a recall / hold-off notice`
-                  : `Caution: Installed build ${activeBuild.version} is marked as a pre-release`}
+                  ? t("Warning: Installed build ${activeBuild.version} has a recall / hold-off notice", { "activeBuild.version": activeBuild.version })
+                  : t("Caution: Installed build ${activeBuild.version} is marked as a pre-release", { "activeBuild.version": activeBuild.version })}
               </strong>
               <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                 {activeBuildWarningText ??
-                  "Pre-release builds are not recommended for regular play and may contain regressions."}
+                  t("Pre-release builds are not recommended for regular play and may contain regressions.")}
               </span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
@@ -2160,7 +2159,7 @@ export function PlayView({
                   onClick={() => onSetHidePrereleaseWarning(true)}
                   title={t("Hide prerelease caution banners for -test.N builds (can be re-enabled in Settings)")}
                 >
-                  Hide for test builds
+                  {t("Hide for test builds")}
                 </button>
               )}
               {recommendedRelease && recommendedRelease.tag_name !== activeBuild.version && (
@@ -2201,11 +2200,11 @@ export function PlayView({
                     className="btn btn-ghost"
                     onClick={() => setPreflightExpanded((v) => !v)}
                   >
-                    {preflightExpanded ? "Hide" : "Details"}
+                    {preflightExpanded ? t("Hide") : t("Details")}
                   </button>
                 )}
                 <button type="button" className="btn btn-ghost" onClick={() => onNavigate("setup")}>
-                  Manage
+                  {t("Manage")}
                 </button>
               </div>
             </div>
@@ -2243,14 +2242,14 @@ export function PlayView({
                         }}
                       >
                         {item.status === "ok"
-                          ? "Ready"
+                          ? t("Ready")
                           : item.status === "optional"
-                          ? "Optional"
+                          ? t("Optional")
                           : item.status === "warning"
-                          ? "Recommended"
+                          ? t("Recommended")
                           : item.status === "corrupt"
-                          ? "Corrupt"
-                          : "Missing"}
+                          ? t("Corrupt")
+                          : t("Missing")}
                       </span>
                     </div>
                   );
@@ -2273,7 +2272,7 @@ export function PlayView({
                   style={{ height: 26, padding: "0 10px", fontSize: 11.5 }}
                   onClick={() => onNavigate("setup")}
                 >
-                  Select Game Folder
+                  {t("Select Game Folder")}
                 </button>
               </div>
             )}
@@ -2288,7 +2287,7 @@ export function PlayView({
                   className="btn btn-ghost"
                   onClick={() => setBuildsExpanded((v) => !v)}
                 >
-                  {buildsExpanded ? "Hide" : "Manage"}
+                  {buildsExpanded ? t("Hide") : t("Manage")}
                 </button>
               </div>
 
@@ -2325,7 +2324,7 @@ export function PlayView({
                               onClick={() => onSelectBuild(b.id)}
                               disabled={isBusy}
                             >
-                              Use
+                              {t("Use")}
                             </button>
                           )}
                           <button
@@ -2335,8 +2334,8 @@ export function PlayView({
                             disabled={isBusy}
                             title={
                               b.source === "github"
-                                ? "Delete downloaded build from disk"
-                                : "Remove from list (keeps local file)"
+                                ? t("Delete downloaded build from disk")
+                                : t("Remove from list (keeps local file)")
                             }
                           >
                             <Trash2 size={13} />
@@ -2377,7 +2376,7 @@ export function PlayView({
                   className={paneMode === "source" ? "active" : ""}
                   onClick={() => setPaneMode("source")}
                 >
-                  Source
+                  {t("Source")}
                 </button>
                 )}
               </div>
@@ -2390,7 +2389,7 @@ export function PlayView({
                 onClick={onFetchReleases}
                 disabled={releasesLoading}
               >
-                {releasesLoading ? "Checking..." : "Refresh"}
+                {releasesLoading ? t("Checking...") : t("Refresh")}
               </button>
             ) : (
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -2410,7 +2409,7 @@ export function PlayView({
                   disabled={!toolchain.ready_to_build || isBusy || buildProgress != null}
                   onClick={() => onBuildFromSource(buildProfile)}
                 >
-                  {toolchain.source_cloned ? "Pull & Build" : "Clone & Build"}
+                  {toolchain.source_cloned ? t("Pull & Build") : t("Clone & Build")}
                 </button>
                 <button
                   type="button"
@@ -2418,7 +2417,7 @@ export function PlayView({
                   onClick={onFetchCommits}
                   disabled={commitsLoading}
                 >
-                  {commitsLoading ? "..." : "Refresh"}
+                  {commitsLoading ? "..." : t("Refresh")}
                 </button>
               </div>
             )}
@@ -2491,8 +2490,8 @@ export function PlayView({
                       {launcherUpdateProgress
                         ? launcherUpdateProgress.message
                         : launcherUpdate.can_auto_update
-                        ? "Update & Restart"
-                        : `Open v${launcherUpdate.latest_version}`}
+                        ? t("Update & Restart")
+                        : t("Open v${launcherUpdate.latest_version}", { "launcherUpdate.latest_version": launcherUpdate.latest_version })}
                     </button>
                   ) : onCheckSelfUpdate ? (
                     <button
@@ -2502,7 +2501,7 @@ export function PlayView({
                       disabled={checkingSelfUpdate}
                       onClick={onCheckSelfUpdate}
                     >
-                      {checkingSelfUpdate ? "Checking..." : "Check Launcher Update"}
+                      {checkingSelfUpdate ? t("Checking...") : t("Check Launcher Update")}
                     </button>
                   ) : null}
                 </div>
@@ -2510,7 +2509,7 @@ export function PlayView({
 
               {releasesError && (
                 <div style={{ fontSize: 12, color: "var(--warn)" }}>
-                  Could not check GitHub Releases ({releasesError}).
+                  {t("Could not check GitHub Releases (${releasesError}).", { "releasesError": releasesError })}
                 </div>
               )}
 
@@ -2529,11 +2528,11 @@ export function PlayView({
                           const isRec = recommendedRelease?.tag_name === r.tag_name;
                           const isTesterPre = r.prerelease || isTestPrereleaseTag(r.tag_name);
                           const suffix = isRec
-                            ? " (recommended)"
+                            ? " " + t("(recommended)")
                             : isTesterPre
-                            ? " (tester pre-release)"
+                            ? " " + t("(tester pre-release)")
                             : r.warning
-                            ? " (warning)"
+                            ? " " + t("(warning)")
                             : "";
                           return (
                             <option key={r.tag_name} value={r.tag_name}>
@@ -2558,8 +2557,8 @@ export function PlayView({
                         onClick={() => onInstallRelease(activeRelease)}
                       >
                         {isReleaseInstalled
-                          ? "Reinstall"
-                          : `Download ${activeRelease.tag_name}`}
+                          ? t("Reinstall")
+                          : t("Download ${activeRelease.tag_name}", { "activeRelease.tag_name": activeRelease.tag_name })}
                       </button>
 
                       <button
@@ -2577,7 +2576,7 @@ export function PlayView({
                           className="btn btn-ghost"
                           onClick={() => setVersionPickerOpen(false)}
                         >
-                          Done
+                          {t("Done")}
                         </button>
                       )}
                     </div>
@@ -2589,13 +2588,13 @@ export function PlayView({
                         <span>
                           {activeRelease.exe_asset
                             ? `${(activeRelease.exe_asset.size_bytes / (1024 * 1024)).toFixed(1)} MB`
-                            : "Missing binary"}
+                            : t("Missing binary")}
                         </span>
                         <span>·</span>
                         <span>
                           {activeRelease.sha256_asset || activeRelease.exe_asset?.sha256_hint
-                            ? "SHA-256 verified"
-                            : "Unverified"}
+                            ? t("SHA-256 verified")
+                            : t("Unverified")}
                         </span>
                         {activeRelease.published_at && (
                           <>
@@ -2611,7 +2610,7 @@ export function PlayView({
                           className="btn btn-ghost"
                           onClick={() => setVersionPickerOpen(true)}
                         >
-                          Other versions
+                          {t("Other versions")}
                         </button>
                         <button
                           type="button"
@@ -2637,7 +2636,7 @@ export function PlayView({
                     >
                       <span className="lab-badge accent">{t("Tester Preview Build")}</span>
                       <span style={{ color: "var(--text-muted)", fontSize: 11.5 }}>
-                        Early-access test build for verified testers.
+                        {t("Early-access test build for verified testers.")}
                       </span>
                     </div>
                   ) : (
@@ -2652,12 +2651,12 @@ export function PlayView({
                       >
                         <strong>
                           {activeRelease.warning
-                            ? `Hold Off / Warning on ${activeRelease.tag_name}`
-                            : `Pre-release build (${activeRelease.tag_name})`}
+                            ? t("Hold Off / Warning on ${activeRelease.tag_name}", { "activeRelease.tag_name": activeRelease.tag_name })
+                            : t("Pre-release build (${activeRelease.tag_name})", { "activeRelease.tag_name": activeRelease.tag_name })}
                         </strong>
                         <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
                           {activeRelease.warning ??
-                            "This release is marked as a pre-release and is not auto-recommended."}
+                            t("This release is marked as a pre-release and is not auto-recommended.")}
                         </span>
                         {recommendedRelease &&
                           recommendedRelease.tag_name !== activeRelease.tag_name && (
@@ -2668,7 +2667,7 @@ export function PlayView({
                               disabled={isBusy || buildProgress != null}
                               onClick={handleSwitchToRecommended}
                             >
-                              Switch to Recommended ({recommendedRelease.tag_name})
+                              {t("Switch to Recommended (${recommendedRelease.tag_name})", { "recommendedRelease.tag_name": recommendedRelease.tag_name })}
                             </button>
                           )}
                       </div>
@@ -2680,13 +2679,13 @@ export function PlayView({
                       <span>
                         {activeRelease.exe_asset
                           ? `${(activeRelease.exe_asset.size_bytes / (1024 * 1024)).toFixed(1)} MB`
-                          : "Missing binary"}
+                          : t("Missing binary")}
                       </span>
                       <span>·</span>
                       <span>
                         {activeRelease.sha256_asset || activeRelease.exe_asset?.sha256_hint
-                          ? "SHA-256 verified"
-                          : "Unverified"}
+                          ? t("SHA-256 verified")
+                          : t("Unverified")}
                       </span>
                       {activeRelease.published_at && (
                         <>
@@ -2714,12 +2713,12 @@ export function PlayView({
                     <div className="flat-row">
                       <div className="flat-row-main">
                         <span className="flat-row-title">
-                          No published v* releases yet on Androtim/MiniXS
+                          {t("No published v* releases yet on Androtim/MiniXS")}
                         </span>
                         <span className="flat-row-sub">
                           {isWindows
-                            ? "Switch to Source to compile MiniXS.exe locally, or pick a local executable above."
-                            : "Pick a local executable above."}
+                            ? t("Switch to Source to compile MiniXS.exe locally, or pick a local executable above.")
+                            : t("Pick a local executable above.")}
                         </span>
                       </div>
                       {isWindows && (
@@ -2728,7 +2727,7 @@ export function PlayView({
                         className="btn"
                         onClick={() => setPaneMode("source")}
                       >
-                        Build Source
+                        {t("Build Source")}
                       </button>
                       )}
                     </div>
@@ -2741,7 +2740,9 @@ export function PlayView({
               {!toolchain.ready_to_build && (
                 <div className="notice-strip warn">
                   <span>
-                    Build tools missing ({toolchain.linker_kind === "missing" ? "C++ linker" : "Git/Rust"}).{" "}
+                    {toolchain.linker_kind === "missing"
+                      ? t("Build tools missing (C++ linker).")
+                      : t("Build tools missing (Git/Rust).")}{" "}
                     <button
                       type="button"
                       className="btn-ghost"
@@ -2763,18 +2764,18 @@ export function PlayView({
                         )
                       }
                     >
-                      Install prerequisite
+                      {t("Install prerequisite")}
                     </button>
                   </span>
                   <button type="button" className="btn" onClick={onRefreshToolchain}>
-                    Recheck
+                    {t("Recheck")}
                   </button>
                 </div>
               )}
 
               {commitsError && (
                 <div style={{ fontSize: 12, color: "var(--warn)" }}>
-                  Could not reach GitHub commits API ({commitsError}).
+                  {t("Could not reach GitHub commits API (${commitsError}).", { "commitsError": commitsError })}
                 </div>
               )}
 

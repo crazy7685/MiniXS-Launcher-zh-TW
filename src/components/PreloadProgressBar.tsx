@@ -93,8 +93,7 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
             color: "var(--accent)",
           }}
         >
-          Warming shaders for this MiniXS update — one-time per build so models &amp; terrain load
-          cleanly
+          {t("Warming shaders for this MiniXS update — one-time per build so models & terrain load cleanly")}
         </div>
       )}
       <div className="preload-banner-top">
@@ -116,9 +115,9 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
               className="btn"
               style={{ height: 24, padding: "0 10px", fontSize: 11.5 }}
               onClick={onSkip}
-              title="Skip remaining shader warmup and launch immediately (not recommended — models or cutscenes may stutter/glitch until shaders compile)"
+              title={t("Skip remaining shader warmup and launch immediately (not recommended — models or cutscenes may stutter/glitch until shaders compile)")}
             >
-              Skip (not recommended)
+              {t("Skip (not recommended)")}
             </button>
           )}
           {onStop && (
@@ -128,7 +127,7 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
               style={{ height: 24, padding: "0 8px", fontSize: 11.5 }}
               onClick={onStop}
             >
-              Stop
+              {t("Stop")}
             </button>
           )}
         </div>
@@ -147,8 +146,8 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
         <span className="mono">{progress.detail}</span>
         <span>
           {progress.is_first_run_warmup
-            ? "Game launches automatically when finished — repeat launches on this build start instantly."
-            : "Safe to stop anytime — completed shaders stay cached."}
+            ? t("Game launches automatically when finished — repeat launches on this build start instantly.")
+            : t("Safe to stop anytime — completed shaders stay cached.")}
         </span>
       </div>
     </div>

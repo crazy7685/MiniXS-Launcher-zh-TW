@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 export interface PlayabilityGpuEntry {
   gpu: string;
   vram_gb: number;
@@ -135,7 +137,7 @@ export function resolvePlayabilityAction(
   if (!matched) {
     return {
       mode: "fallback",
-      primaryLabel: "Open playability.minixs.dev",
+      primaryLabel: t("Open playability.minixs.dev"),
       primaryUrl: PLAYABILITY_SITE_URL,
     };
   }

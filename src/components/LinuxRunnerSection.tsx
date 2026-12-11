@@ -39,7 +39,7 @@ export function LinuxRunnerSection({ runner, onPickPrefix, onSave }: LinuxRunner
           <div className="flat-row-main">
             <span className="flat-row-title">{t("Installed Wine & Proton")}</span>
             <span className="flat-row-sub">
-              Pick one found on this computer to fill in the two fields below.
+              {t("Pick one found on this computer to fill in the two fields below.")}
             </span>
           </div>
           <select
@@ -124,7 +124,7 @@ export function LinuxRunnerSection({ runner, onPickPrefix, onSave }: LinuxRunner
                 if (picked) setPrefix(picked);
               }}
             >
-              Browse
+              {t("Browse")}
             </button>
           </div>
         </div>
@@ -159,7 +159,7 @@ export function LinuxRunnerSection({ runner, onPickPrefix, onSave }: LinuxRunner
           })
         }
       >
-        Save runner
+        {t("Save runner")}
       </button>
     </section>
   );

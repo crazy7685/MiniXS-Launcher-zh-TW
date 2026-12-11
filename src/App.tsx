@@ -331,18 +331,18 @@ export default function App() {
             setLauncherUpdateProgress({
               stage: "downloading",
               percent: 2,
-              message: `Auto-updating to v${u.latest_version}...`,
+              message: t("Auto-updating to v${u.latest_version}...", { "u.latest_version": u.latest_version }),
             });
             try {
               await api.installSelfUpdate(u);
             } catch (e) {
               selfUpdateLockRef.current = false;
               setLauncherUpdateProgress(null);
-              showToast(`Auto-update failed: ${e}`);
+              showToast(t("Auto-update failed: ${e}", { e: String(e) }));
             }
           } else if (notifiedVersionRef.current !== u.latest_version) {
             notifiedVersionRef.current = u.latest_version;
-            showToast(`MiniXS Launcher v${u.latest_version} is available.`);
+            showToast(t("MiniXS Launcher v${u.latest_version} is available.", { "u.latest_version": u.latest_version }));
           }
         } else {
           setLauncherUpdate(null);
@@ -386,7 +386,7 @@ export default function App() {
           boot.config.theme === "light" ? "light" : "dark"
         );
         if (boot.relaunched_after_update) {
-          showToast(`Updated to MiniXS Launcher v${boot.launcher_version}.`);
+          showToast(t("Updated to MiniXS Launcher v${boot.launcher_version}.", { "boot.launcher_version": boot.launcher_version }));
         }
       } catch (e) {
         if (active) setLoadError(String(e));
@@ -461,7 +461,7 @@ export default function App() {
                 labelLower.includes("fsr") ||
                 labelLower.includes("xess"))
             ) {
-              const msg = "Installed. Restart the game (or launcher) for it to take effect.";
+              const msg = t("Installed. Restart the game (or launcher) for it to take effect.");
               setSdkRestartNotice(`${status.task_label}: ${msg}`);
               showToast(msg);
             }
@@ -477,10 +477,10 @@ export default function App() {
               api
                 .sendReport(trigger)
                 .then((res) => {
-                  showToast(res.message || "Sanitized report sent automatically.");
+                  showToast(res.message || t("Sanitized report sent automatically."));
                 })
                 .catch((e) => {
-                  showToast(`Auto-send report skipped: ${e}`);
+                  showToast(t("Auto-send report skipped: ${e}", { e: String(e) }));
                 });
             }
           }
@@ -523,7 +523,7 @@ export default function App() {
 
       unlisteners.push(
         await api.onScreenshotCaptured((shot) => {
-          showToast(`Saved screenshot: ${shot.name} (${shot.width}x${shot.height})`);
+          showToast(t("Saved screenshot: ${shot.name} (${shot.width}x${shot.height})", { "shot.name": shot.name, "shot.width": shot.width, "shot.height": shot.height }));
           api
             .listSessionScreenshots()
             .then(setScreenshots)
@@ -618,7 +618,7 @@ export default function App() {
       unlisteners.push(
         await api.onPerfLogShareError((errMsg) => {
           if (errMsg) {
-            showToast(`Could not auto-share performance log: ${errMsg}`, "error");
+            showToast(t("Could not auto-share performance log: ${errMsg}", { errMsg }), "error");
           }
         })
       );
@@ -666,7 +666,7 @@ export default function App() {
             .catch(() => {});
           if (payload.changed_keys.length > 0) {
             const count = payload.changed_keys.length;
-            showToast(`Synced ${count} setting${count === 1 ? "" : "s"} changed in-game`);
+            showToast(t("Synced ${count} setting${count === 1 ? \"\" : \"s\"} changed in-game", { count }));
           }
         })
       );
@@ -751,20 +751,20 @@ export default function App() {
           setClaimedApproval({ key: res.claim.key, testerName });
           setCopiedClaimKind(null);
           refreshReleases();
-          showToast("Your tester access was approved and activated automatically!");
+          showToast(t("Your tester access was approved and activated automatically!"));
         } else if (opts?.manual) {
           const st = (res.claim.status || "").toLowerCase();
           if (st === "pending") {
-            showToast("Application is still pending review — check back soon!");
+            showToast(t("Application is still pending review — check back soon!"));
           } else if (st === "already_verified") {
-            showToast("Your tester key is already active.");
+            showToast(t("Your tester key is already active."));
           } else {
-            showToast("No approved tester key is ready to claim yet.");
+            showToast(t("No approved tester key is ready to claim yet."));
           }
         }
       } catch {
         if (opts?.manual) {
-          showToast("Could not reach the tester approval server right now.", "error");
+          showToast(t("Could not reach the tester approval server right now."), "error");
         }
       } finally {
         claimInFlightRef.current = false;
@@ -898,7 +898,7 @@ export default function App() {
 
   const handlePickTitleDir = async () => {
     const dir = await api.pickFolder(
-      "Select your Xbox/GDK game folder (the folder containing MicrosoftGame.config)"
+      t("Select your Xbox/GDK game folder (the folder containing MicrosoftGame.config)")
     );
     if (!dir) return;
     try {
@@ -910,15 +910,15 @@ export default function App() {
         setGameFolderError(null);
         const resolved = res.config.title_dir ?? dir;
         if (resolved.toLowerCase() !== dir.toLowerCase()) {
-          showToast("Found game_scarlett_master.exe in subfolder — game folder verified.");
+          showToast(t("Found game_scarlett_master.exe in subfolder — game folder verified."));
         } else {
-          showToast("Game folder verified.");
+          showToast(t("Game folder verified."));
         }
       } else {
         const titleItem = res.preflight.items.find((i) => i.id === "title_dir");
         const msg =
           titleItem?.detail ||
-          "Could not find game_scarlett_master.exe in that folder (or up to 2 subfolders deep) — make sure it contains game_scarlett_master.exe and MicrosoftGame.config, or click Pick Game .exe...";
+          t("Could not find game_scarlett_master.exe in that folder (or up to 2 subfolders deep) — make sure it contains game_scarlett_master.exe and MicrosoftGame.config, or click Pick Game .exe...");
         setGameFolderError(msg);
         showToast(msg, "error");
       }
@@ -939,7 +939,7 @@ export default function App() {
       );
       if (res.preflight.title_dir_valid) {
         setGameFolderError(null);
-        showToast("Game executable verified.");
+        showToast(t("Game executable verified."));
       } else {
         const titleItem = res.preflight.items.find((i) => i.id === "title_dir");
         const msg =
@@ -963,9 +963,9 @@ export default function App() {
       setState((prev) =>
         prev ? { ...prev, config: res.config, preflight: res.preflight } : prev
       );
-      showToast("Added local build.");
+      showToast(t("Added local build."));
     } catch (e) {
-      showToast(`Could not register build: ${e}`);
+      showToast(t("Could not register build: ${e}", { e: String(e) }));
     }
   };
 
@@ -976,10 +976,10 @@ export default function App() {
       setState((prev) =>
         prev ? { ...prev, config: res.config, preflight: res.preflight } : prev
       );
-      showToast(`Installed & switched to MiniXS ${release.tag_name} (SHA-256 verified).`);
+      showToast(t("Installed & switched to MiniXS ${release.tag_name} (SHA-256 verified).", { "release.tag_name": release.tag_name }));
     } catch (e) {
       setBuildProgress(null);
-      showToast(`Install failed: ${e}`);
+      showToast(t("Install failed: ${e}", { e: String(e) }));
     } finally {
       setInstallingReleaseTag(null);
     }
@@ -992,7 +992,7 @@ export default function App() {
         prev ? { ...prev, config: res.config, preflight: res.preflight } : prev
       );
     } catch (e) {
-      showToast(`Could not switch build: ${e}`);
+      showToast(t("Could not switch build: ${e}", { e: String(e) }));
     }
   };
 
@@ -1005,11 +1005,11 @@ export default function App() {
       );
       showToast(
         target?.source === "github"
-          ? `Deleted ${target.version} from disk.`
-          : "Removed build from list."
+          ? t("Deleted ${target.version} from disk.", { "target.version": target.version })
+          : t("Removed build from list.")
       );
     } catch (e) {
-      showToast(`Could not remove build: ${e}`, "error");
+      showToast(t("Could not remove build: ${e}", { e: String(e) }), "error");
     }
   };
 
@@ -1018,7 +1018,7 @@ export default function App() {
       const config = await api.selectProfile(profileId);
       setState((prev) => (prev ? { ...prev, config } : prev));
     } catch (e) {
-      showToast(`Could not switch profile: ${e}`);
+      showToast(t("Could not switch profile: ${e}", { e: String(e) }));
     }
   };
 
@@ -1026,9 +1026,9 @@ export default function App() {
     try {
       const config = await api.createProfile(name, description);
       setState((prev) => (prev ? { ...prev, config } : prev));
-      showToast(`Saved profile "${name}".`);
+      showToast(t("Saved profile \"${name}\".", { name }));
     } catch (e) {
-      showToast(`Could not save profile: ${e}`);
+      showToast(t("Could not save profile: ${e}", { e: String(e) }));
     }
   };
 
@@ -1037,9 +1037,9 @@ export default function App() {
       const config = await api.updateProfile(profileId, name ?? null);
       setState((prev) => (prev ? { ...prev, config } : prev));
       const updated = config.profiles.find((p) => p.id === profileId);
-      showToast(`Updated profile "${updated?.name ?? "Custom"}".`);
+      showToast(t("Updated profile \"${updated?.name ?? \"Custom\"}\".", { "updated?.name ?? \"Custom\"": updated?.name ?? "Custom" }));
     } catch (e) {
-      showToast(`Could not update profile: ${e}`);
+      showToast(t("Could not update profile: ${e}", { e: String(e) }));
     }
   };
 
@@ -1047,9 +1047,9 @@ export default function App() {
     try {
       const config = await api.deleteProfile(profileId);
       setState((prev) => (prev ? { ...prev, config } : prev));
-      showToast("Deleted profile.");
+      showToast(t("Deleted profile."));
     } catch (e) {
-      showToast(`Could not delete profile: ${e}`);
+      showToast(t("Could not delete profile: ${e}", { e: String(e) }));
     }
   };
 
@@ -1060,10 +1060,10 @@ export default function App() {
       setState((prev) =>
         prev ? { ...prev, config: res.config, preflight: res.preflight, toolchain } : prev
       );
-      showToast("Built MiniXS from source.");
+      showToast(t("Built MiniXS from source."));
     } catch (e) {
       setBuildProgress(null);
-      showToast(`Build failed: ${e}`);
+      showToast(t("Build failed: ${e}", { e: String(e) }));
     }
   };
 
@@ -1071,9 +1071,9 @@ export default function App() {
     try {
       const toolchain = await api.getToolchainStatus();
       setState((prev) => (prev ? { ...prev, toolchain } : prev));
-      showToast(toolchain.ready_to_build ? "Toolchain ready." : "Missing build tools.");
+      showToast(toolchain.ready_to_build ? t("Toolchain ready.") : t("Missing build tools."));
     } catch (e) {
-      showToast(`Toolchain check failed: ${e}`);
+      showToast(t("Toolchain check failed: ${e}", { e: String(e) }));
     }
   };
 
@@ -1107,7 +1107,7 @@ export default function App() {
         };
       });
     } catch (e) {
-      showToast(`Launch failed: ${e}`);
+      showToast(t("Launch failed: ${e}", { e: String(e) }));
     }
   };
 
@@ -1195,13 +1195,13 @@ export default function App() {
       const resLabel =
         s.console_profile === "series-s"
           ? `Series S ${s.series_s_res}p`
-          : `Series X ${s.resolution === "native" ? "Native" : s.resolution}`;
-      const rtLabel = s.ray_tracing_mode === "hw" ? "HW RT On" : "RT Off";
+          : `Series X ${s.resolution === "native" ? t("Native") : s.resolution}`;
+      const rtLabel = s.ray_tracing_mode === "hw" ? "HW RT On" : t("RT Off");
       showToast(
-        `Auto-Tuned for ${(hw ?? state.hardware).gpu.name}: ${resLabel}, ${rtLabel}, Auto Stream Budget.`
+        t("Auto-Tuned for ${(hw ?? state.hardware).gpu.name}: ${resLabel}, ${rtLabel}, Auto Stream Budget.", { gpuName: (hw ?? state.hardware).gpu.name, resLabel, rtLabel })
       );
     } catch (e) {
-      showToast(`Auto-Tune failed: ${e}`, "error");
+      showToast(t("Auto-Tune failed: ${e}", { e: String(e) }), "error");
     } finally {
       setAutoTuning(false);
     }
@@ -1220,10 +1220,10 @@ export default function App() {
       const config = await api.saveLaunchSettings(nextSettings);
       setState((prev) => (prev ? { ...prev, config } : prev));
       setSeriesXrtOffModalOpen(false);
-      showToast("Switched to Series S (RT Off) — launching MiniXS.");
+      showToast(t("Switched to Series S (RT Off) — launching MiniXS."));
       await executeLaunchPlay();
     } catch (e) {
-      showToast(`Could not switch profile: ${e}`, "error");
+      showToast(t("Could not switch profile: ${e}", { e: String(e) }), "error");
     } finally {
       setSeriesXrtModalBusy(false);
     }
@@ -1244,10 +1244,10 @@ export default function App() {
             });
       setState((prev) => (prev ? { ...prev, config } : prev));
       setSeriesXrtOffModalOpen(false);
-      showToast("Enabled Hardware RT On (Series X) — launching MiniXS.");
+      showToast(t("Enabled Hardware RT On (Series X) — launching MiniXS."));
       await executeLaunchPlay();
     } catch (e) {
-      showToast(`Could not enable Hardware RT: ${e}`, "error");
+      showToast(t("Could not enable Hardware RT: ${e}", { e: String(e) }), "error");
     } finally {
       setSeriesXrtModalBusy(false);
     }
@@ -1307,16 +1307,16 @@ export default function App() {
         );
         showToast(
           action === "nv-profile"
-            ? `Applied 2048 MB NVIDIA Shader Heap profile for ${activeExeName}.`
+            ? t("Applied 2048 MB NVIDIA Shader Heap profile for ${activeExeName}.", { activeExeName })
             : action === "nv-profile-1024"
-            ? `Applied 1024 MB NVIDIA Shader Heap profile for ${activeExeName}.`
-            : "Reverted NVIDIA Shader Heap profile."
+            ? t("Applied 1024 MB NVIDIA Shader Heap profile for ${activeExeName}.", { activeExeName })
+            : t("Reverted NVIDIA Shader Heap profile.")
         );
       } else {
-        showToast(`Running ${action}...`);
+        showToast(t("Running ${action}...", { action }));
       }
     } catch (e) {
-      showToast(`Could not run ${action}: ${e}`);
+      showToast(t("Could not run ${action}: ${e}", { action, e: String(e) }));
     }
   };
 
@@ -1324,16 +1324,16 @@ export default function App() {
     try {
       await api.stopProcess();
     } catch (e) {
-      showToast(`Could not stop process: ${e}`);
+      showToast(t("Could not stop process: ${e}", { e: String(e) }));
     }
   };
 
   const handleSkipWarmup = async () => {
     try {
       await api.skipFirstRunWarmup();
-      showToast("Skipping shader warmup — launching game now.");
+      showToast(t("Skipping shader warmup — launching game now."));
     } catch (e) {
-      showToast(`Could not skip warmup: ${e}`);
+      showToast(t("Could not skip warmup: ${e}", { e: String(e) }));
     }
   };
 
@@ -1345,7 +1345,7 @@ export default function App() {
       const config = await api.saveLaunchSettings(next);
       setState((prev) => (prev ? { ...prev, config } : prev));
     } catch (e) {
-      showToast(`Could not save settings: ${e}`);
+      showToast(t("Could not save settings: ${e}", { e: String(e) }));
     }
   };
 
@@ -1353,9 +1353,9 @@ export default function App() {
     try {
       const config = await api.resetToRecommended();
       setState((prev) => (prev ? { ...prev, config } : prev));
-      showToast("Reset to auto-detected settings.");
+      showToast(t("Reset to auto-detected settings."));
     } catch (e) {
-      showToast(`Reset failed: ${e}`);
+      showToast(t("Reset failed: ${e}", { e: String(e) }));
     }
   };
 
@@ -1388,7 +1388,7 @@ export default function App() {
         setSelectedLogContent(readRes.value.content);
         setLogAnalysis(readRes.value.analysis);
       } else {
-        showToast(`Could not read log file: ${readRes.reason}`);
+        showToast(t("Could not read log file: ${readRes.reason}", { "readRes.reason": readRes.reason }));
       }
       if (tsRes.status === "fulfilled") {
         setPlayLogTimeseries(tsRes.value);
@@ -1413,7 +1413,7 @@ export default function App() {
       setCompareSeries(ts);
     } catch (e) {
       setCompareSeries(null);
-      showToast(`Could not parse comparison log: ${e}`);
+      showToast(t("Could not parse comparison log: ${e}", { e: String(e) }));
     } finally {
       setLoadingCompare(false);
     }
@@ -1439,7 +1439,7 @@ export default function App() {
       }
       await refreshReportPreview();
     } catch (e) {
-      showToast(`Could not refresh logs: ${e}`);
+      showToast(t("Could not refresh logs: ${e}", { e: String(e) }));
     }
   };
 
@@ -1447,9 +1447,9 @@ export default function App() {
     try {
       const res = await api.exportReportBundle();
       refreshReportPreview();
-      showToast(`Exported report (${res.included_files.length} files) and revealed in Explorer.`);
+      showToast(t("Exported report (${res.included_files.length} files) and revealed in Explorer.", { "res.included_files.length": res.included_files.length }));
     } catch (e) {
-      showToast(`Export failed: ${e}`);
+      showToast(t("Export failed: ${e}", { e: String(e) }));
     }
   };
 
@@ -1458,12 +1458,12 @@ export default function App() {
     setSendingReport(true);
     try {
       const res = await api.sendReport("manual");
-      showToast(res.message || "Sanitized report sent.");
+      showToast(res.message || t("Sanitized report sent."));
       if (res.report_url) {
         await api.openExternalUrl(res.report_url).catch(() => {});
       }
     } catch (e) {
-      showToast(`Could not send report: ${e}`);
+      showToast(t("Could not send report: ${e}", { e: String(e) }));
     } finally {
       setSendingReport(false);
     }
@@ -1473,7 +1473,7 @@ export default function App() {
     const preview = await api.getReportPreview();
     setReportPreview(preview);
     await navigator.clipboard.writeText(preview.markdown_summary);
-    showToast("Sanitized summary copied to clipboard.");
+    showToast(t("Sanitized summary copied to clipboard."));
   };
 
   const handleSubmitGithubIssue = async () => {
@@ -1482,7 +1482,7 @@ export default function App() {
       setReportPreview(preview);
       await api.openExternalUrl(preview.github_issue_url);
     } catch (e) {
-      showToast(`Could not open GitHub: ${e}`);
+      showToast(t("Could not open GitHub: ${e}", { e: String(e) }));
     }
   };
 
@@ -1494,15 +1494,15 @@ export default function App() {
       if (info) setLatestLauncherRelease(info);
       if (info?.update_available) {
         setLauncherUpdate(info);
-        showToast(`MiniXS Launcher v${info.latest_version} is available.`);
+        showToast(t("MiniXS Launcher v${info.latest_version} is available.", { "info.latest_version": info.latest_version }));
       } else {
         setLauncherUpdate(null);
         showToast(
-          `MiniXS Launcher v${state?.launcher_version ?? ""} is up to date.`
+          t("MiniXS Launcher v${state?.launcher_version ?? \"\"} is up to date.", { "state?.launcher_version ?? \"\"": state?.launcher_version ?? "" })
         );
       }
     } catch (e) {
-      showToast(`Update check failed: ${e}`);
+      showToast(t("Update check failed: ${e}", { e: String(e) }));
     } finally {
       setCheckingUpdate(false);
     }
@@ -1517,7 +1517,7 @@ export default function App() {
     const phase = state?.process_status.phase;
     if (phase === "running" || phase === "preloading" || phase === "helper_running") {
       showToast(
-        "A game session is currently running. Close the game first so your logs and session stats are saved, then update the launcher.",
+        t("A game session is currently running. Close the game first so your logs and session stats are saved, then update the launcher."),
         "error"
       );
       return;
@@ -1527,7 +1527,7 @@ export default function App() {
     setLauncherUpdateProgress({
       stage: "downloading",
       percent: 2,
-      message: `Starting update to v${launcherUpdate.latest_version}...`,
+      message: t("Starting update to v${launcherUpdate.latest_version}...", { "launcherUpdate.latest_version": launcherUpdate.latest_version }),
     });
     try {
       await api.installSelfUpdate(launcherUpdate);
@@ -1535,7 +1535,7 @@ export default function App() {
       selfUpdateLockRef.current = false;
       setLauncherUpdateProgress(null);
       const errMsg = e instanceof Error ? e.message : String(e);
-      showToast(`Launcher update blocked: ${errMsg}`, "error");
+      showToast(t("Launcher update blocked: ${errMsg}", { errMsg }), "error");
     }
   };
 
@@ -1544,12 +1544,12 @@ export default function App() {
     setCapturingScreenshot(true);
     try {
       const shot = await api.captureScreenshot();
-      showToast(`Saved screenshot: ${shot.name} (${shot.width}x${shot.height})`);
+      showToast(t("Saved screenshot: ${shot.name} (${shot.width}x${shot.height})", { "shot.name": shot.name, "shot.width": shot.width, "shot.height": shot.height }));
       const list = await api.listSessionScreenshots().catch(() => null);
       if (list) setScreenshots(list);
       refreshReportPreview();
     } catch (e) {
-      showToast(`Screenshot failed: ${e}`);
+      showToast(t("Screenshot failed: ${e}", { e: String(e) }));
     } finally {
       setCapturingScreenshot(false);
     }
@@ -1558,9 +1558,9 @@ export default function App() {
   const handleCopyScreenshot = async (shot: ScreenshotInfo) => {
     try {
       await api.copyScreenshotToClipboard(shot.path);
-      showToast(`Copied ${shot.width}x${shot.height} image to clipboard.`);
+      showToast(t("Copied ${shot.width}x${shot.height} image to clipboard.", { "shot.width": shot.width, "shot.height": shot.height }));
     } catch (e) {
-      showToast(`Copy image failed: ${e}`);
+      showToast(t("Copy image failed: ${e}", { e: String(e) }));
     }
   };
 
@@ -1609,16 +1609,16 @@ export default function App() {
         }, 1200);
       }
       if (presence && telemetry) {
-        showToast("Saved: presence & anonymous telemetry enabled and remembered.");
+        showToast(t("Saved: presence & anonymous telemetry enabled and remembered."));
       } else if (telemetry) {
-        showToast("Saved: anonymous telemetry enabled and remembered.");
+        showToast(t("Saved: anonymous telemetry enabled and remembered."));
       } else if (presence) {
-        showToast("Saved: active-user presence enabled and remembered (no hardware/settings sent).");
+        showToast(t("Saved: active-user presence enabled and remembered (no hardware/settings sent)."));
       } else {
-        showToast("Closed: presence and telemetry remain disabled for this version.");
+        showToast(t("Closed: presence and telemetry remain disabled for this version."));
       }
     } catch (e) {
-      showToast(`Could not save privacy choice: ${e}`);
+      showToast(t("Could not save privacy choice: ${e}", { e: String(e) }));
     } finally {
       setSavingConsent(false);
     }
@@ -1639,27 +1639,27 @@ export default function App() {
 
   const consentBannerTitle =
     showPresencePrompt && showTelemetryPrompt
-      ? `Active-User Count & Anonymous Telemetry (v${state.launcher_version})`
+      ? t("Active-User Count & Anonymous Telemetry (v${state.launcher_version})", { "state.launcher_version": state.launcher_version })
       : showTelemetryPrompt
-      ? `Enable Anonymous Build & Hardware Telemetry? (v${state.launcher_version})`
-      : `Enable Active-User Presence? (v${state.launcher_version})`;
+      ? t("Enable Anonymous Build & Hardware Telemetry? (v${state.launcher_version})", { "state.launcher_version": state.launcher_version })
+      : t("Enable Active-User Presence? (v${state.launcher_version})", { "state.launcher_version": state.launcher_version });
 
   const consentBannerSub =
     showPresencePrompt && showTelemetryPrompt
-      ? "Check the option(s) you want to enable and click Confirm, or click Close to continue without enabling them. Selected options are remembered across future updates. Zero IP storage, zero usernames, zero file paths."
+      ? t("Check the option(s) you want to enable and click Confirm, or click Close to continue without enabling them. Selected options are remembered across future updates. Zero IP storage, zero usernames, zero file paths.")
       : showTelemetryPrompt
-      ? "Active-User Presence is already enabled and remembered. Check the box below and click Confirm to also share anonymous build & hardware telemetry, or click Close to keep it off."
-      : "Anonymous Build & Hardware Telemetry is already enabled and remembered. Check the box below and click Confirm to also enable Active-User Presence, or click Close to keep it off.";
+      ? t("Active-User Presence is already enabled and remembered. Check the box below and click Confirm to also share anonymous build & hardware telemetry, or click Close to keep it off.")
+      : t("Anonymous Build & Hardware Telemetry is already enabled and remembered. Check the box below and click Confirm to also enable Active-User Presence, or click Close to keep it off.");
 
   const consentPrimaryLabel = (() => {
     if (showPresencePrompt && showTelemetryPrompt) {
-      if (consentPresence && consentTelemetry) return "Confirm Selected";
-      if (consentTelemetry) return "Confirm Telemetry";
-      if (consentPresence) return "Confirm Presence Only";
-      return "Confirm";
+      if (consentPresence && consentTelemetry) return t("Confirm Selected");
+      if (consentTelemetry) return t("Confirm Telemetry");
+      if (consentPresence) return t("Confirm Presence Only");
+      return t("Confirm");
     }
-    if (showTelemetryPrompt) return "Confirm & Enable Telemetry";
-    return "Confirm & Enable Presence";
+    if (showTelemetryPrompt) return t("Confirm & Enable Telemetry");
+    return t("Confirm & Enable Presence");
   })();
 
   const latestMiniViRelease =
@@ -1752,16 +1752,16 @@ export default function App() {
                         .writeText(`!verify ${claimedApproval.key}`)
                         .then(() => {
                           setCopiedClaimKind("verify");
-                          showToast("Copied !verify command — paste it in a DM to MiniXS_Bot.");
+                          showToast(t("Copied !verify command — paste it in a DM to MiniXS_Bot."));
                         })
                         .catch(() => {
-                          showToast("Could not copy to clipboard.", "error");
+                          showToast(t("Could not copy to clipboard."), "error");
                         });
                     }}
                   >
                     {copiedClaimKind === "verify" ? <Check size={13} /> : <Copy size={13} />}
                     <span>
-                      {copiedClaimKind === "verify" ? "Copied !verify" : "Copy !verify Command"}
+                      {copiedClaimKind === "verify" ? t("Copied !verify") : t("Copy !verify Command")}
                     </span>
                   </button>
                   <button
@@ -1772,15 +1772,15 @@ export default function App() {
                         .writeText(claimedApproval.key)
                         .then(() => {
                           setCopiedClaimKind("key");
-                          showToast("Tester invite key copied to clipboard.");
+                          showToast(t("Tester invite key copied to clipboard."));
                         })
                         .catch(() => {
-                          showToast("Could not copy key to clipboard.", "error");
+                          showToast(t("Could not copy key to clipboard."), "error");
                         });
                     }}
                   >
                     {copiedClaimKind === "key" ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{copiedClaimKind === "key" ? "Copied Key" : "Copy Key"}</span>
+                    <span>{copiedClaimKind === "key" ? t("Copied Key") : t("Copy Key")}</span>
                   </button>
                   <button
                     type="button"
@@ -1870,7 +1870,7 @@ export default function App() {
                   await refreshPresentMonStatus();
                   showToast(msg);
                 } catch (e) {
-                  showToast(`ETW permission setup skipped: ${e}`);
+                  showToast(t("ETW permission setup skipped: ${e}", { e: String(e) }));
                 }
               }}
               onApplyNvShaderHeap={() => handleRunHelper("nv-profile")}
@@ -1896,8 +1896,8 @@ export default function App() {
                 setState((prev) => (prev ? { ...prev, config } : prev));
                 showToast(
                   hide
-                    ? "Prerelease warning banner hidden for test builds."
-                    : "Prerelease warning banner re-enabled."
+                    ? t("Prerelease warning banner hidden for test builds.")
+                    : t("Prerelease warning banner re-enabled.")
                 );
               }}
               onAutoTuneForPc={handleAutoTuneForPc}
@@ -1911,9 +1911,9 @@ export default function App() {
                 try {
                   const next = await api.toggleWinmmProxy(false);
                   setModsState(next);
-                  showToast("Safely disabled winmm.dll (renamed to winmm.dll.disabled).");
+                  showToast(t("Safely disabled winmm.dll (renamed to winmm.dll.disabled)."));
                 } catch (e) {
-                  showToast(`Could not disable winmm.dll: ${e}`, "error");
+                  showToast(t("Could not disable winmm.dll: ${e}", { e: String(e) }), "error");
                 } finally {
                   setModsBusy(false);
                 }
@@ -1954,7 +1954,7 @@ export default function App() {
                   lines.push("```", ...report.evidence_lines.slice(0, 5), "```");
                 }
                 await navigator.clipboard.writeText(lines.join("\n"));
-                showToast("Copied!");
+                showToast(t("Copied!"));
               }}
               onExportReportZip={handleExportZip}
             />
@@ -1979,7 +1979,7 @@ export default function App() {
               onRefreshPreflight={async () => {
                 const preflight = await api.refreshPreflight();
                 setState((prev) => (prev ? { ...prev, preflight } : prev));
-                showToast("Preflight updated.");
+                showToast(t("Preflight updated."));
               }}
               onRunHelper={handleRunHelper}
               onSkipWarmup={handleSkipWarmup}
@@ -1994,16 +1994,16 @@ export default function App() {
                 state.platform === "windows" ? null : (
                   <LinuxRunnerSection
                     runner={state.config.linux_runner}
-                    onPickPrefix={() => api.pickFolder("Select Wine prefix")}
+                    onPickPrefix={() => api.pickFolder(t("Select Wine prefix"))}
                     onSave={async (runner) => {
                       try {
                         const res = await api.setLinuxRunner(runner);
                         setState((prev) =>
                           prev ? { ...prev, config: res.config, preflight: res.preflight } : prev
                         );
-                        showToast("Linux runner saved. Restart the launcher to reload saves and logs.");
+                        showToast(t("Linux runner saved. Restart the launcher to reload saves and logs."));
                       } catch (e) {
-                        showToast(`Could not save Linux runner: ${e}`, "error");
+                        showToast(t("Could not save Linux runner: ${e}", { e: String(e) }), "error");
                       }
                     }}
                   />
@@ -2039,7 +2039,7 @@ export default function App() {
               onOpenCacheFolder={(legacy = false) => {
                 api
                   .openCacheFolder(legacy)
-                  .catch((e) => showToast(`Could not open cache folder: ${e}`));
+                  .catch((e) => showToast(t("Could not open cache folder: ${e}", { e: String(e) })));
               }}
               onClearCacheFolder={async (legacy = false) => {
                 try {
@@ -2055,8 +2055,8 @@ export default function App() {
                   );
                   showToast(
                     res.removed_entries > 0
-                      ? `Cleared ${res.removed_entries} cache ${res.removed_entries === 1 ? "entry" : "entries"} in ${res.cleared_path}.`
-                      : `No shader/pipeline cache files found in ${res.cleared_path}.`
+                      ? t("Cleared ${res.removed_entries} cache ${res.removed_entries === 1 ? \"entry\" : \"entries\"} in ${res.cleared_path}.", { "res.cleared_path": res.cleared_path, "res.removed_entries": res.removed_entries })
+                      : t("No shader/pipeline cache files found in ${res.cleared_path}.", { "res.cleared_path": res.cleared_path })
                   );
                 } catch (e) {
                   showToast(`Could not clear cache: ${e}`);
@@ -2068,8 +2068,8 @@ export default function App() {
                 setState((prev) => (prev ? { ...prev, config } : prev));
                 showToast(
                   enabled
-                    ? "Launcher will auto-update on startup when new versions release."
-                    : "Launcher will notify you when updates are available."
+                    ? t("Launcher will auto-update on startup when new versions release.")
+                    : t("Launcher will notify you when updates are available.")
                 );
               }}
               hidePrereleaseWarning={Boolean(state.config.hide_prerelease_warning)}
@@ -2078,8 +2078,8 @@ export default function App() {
                 setState((prev) => (prev ? { ...prev, config } : prev));
                 showToast(
                   hide
-                    ? "Prerelease warning banner hidden for test builds."
-                    : "Prerelease warning banner re-enabled."
+                    ? t("Prerelease warning banner hidden for test builds.")
+                    : t("Prerelease warning banner re-enabled.")
                 );
               }}
               autoSendReports={state.config.auto_send_reports}
@@ -2088,13 +2088,13 @@ export default function App() {
                 const config = await api.setReportPreferences(autoSend, endpointUrl);
                 setState((prev) => (prev ? { ...prev, config } : prev));
                 refreshReportPreview();
-                showToast("Report submission settings saved.");
+                showToast(t("Report submission settings saved."));
               }}
               releaseFeedUrl={state.config.release_feed_url}
               onUpdateReleaseFeedUrl={async (url) => {
                 const config = await api.setReleaseFeedUrl(url);
                 setState((prev) => (prev ? { ...prev, config } : prev));
-                showToast(url ? "Fallback release feed saved." : "Fallback release feed cleared.");
+                showToast(url ? t("Fallback release feed saved.") : t("Fallback release feed cleared."));
                 refreshReleases();
               }}
               presenceOptIn={Boolean(state.config.presence_opt_in)}
@@ -2110,11 +2110,11 @@ export default function App() {
                   setState((prev) => (prev ? { ...prev, config } : prev));
                   showToast(
                     enabled
-                      ? "Anonymous pipeline hash sharing enabled."
-                      : "Anonymous pipeline hash sharing disabled (catalogue downloads still work)."
+                      ? t("Anonymous pipeline hash sharing enabled.")
+                      : t("Anonymous pipeline hash sharing disabled (catalogue downloads still work).")
                   );
                 } catch (e) {
-                  showToast(`Could not update pipeline hash setting: ${e}`, "error");
+                  showToast(t("Could not update pipeline hash setting: ${e}", { e: String(e) }), "error");
                 }
               }}
               onSyncPipelineCatalogNow={async () => {
@@ -2129,7 +2129,7 @@ export default function App() {
                     res.outcome === "error" ? "error" : "info"
                   );
                 } catch (e) {
-                  showToast(`Pipeline sync failed: ${e}`, "error");
+                  showToast(t("Pipeline sync failed: ${e}", { e: String(e) }), "error");
                 } finally {
                   setSyncingPipelines(false);
                 }
@@ -2151,9 +2151,9 @@ export default function App() {
                   window.setTimeout(() => {
                     refreshOnlineCount();
                   }, 1200);
-                  showToast("Presence & telemetry settings saved.");
+                  showToast(t("Presence & telemetry settings saved."));
                 } catch (e) {
-                  showToast(`Could not save telemetry preferences: ${e}`);
+                  showToast(t("Could not save telemetry preferences: ${e}", { e: String(e) }));
                 }
               }}
               onResetTelemetryId={async () => {
@@ -2161,9 +2161,9 @@ export default function App() {
                   const config = await api.resetTelemetryInstallId();
                   setState((prev) => (prev ? { ...prev, config } : prev));
                   refreshTelemetryPreview();
-                  showToast("Generated a new random anonymous install ID.");
+                  showToast(t("Generated a new random anonymous install ID."));
                 } catch (e) {
-                  showToast(`Could not reset install ID: ${e}`);
+                  showToast(t("Could not reset install ID: ${e}", { e: String(e) }));
                 }
               }}
               perfLogShareMode={state.config.perf_log_share_mode ?? "ask"}
@@ -2173,13 +2173,13 @@ export default function App() {
                   setState((prev) => (prev ? { ...prev, config } : prev));
                   showToast(
                     mode === "always"
-                      ? "Performance logs will share automatically after 5m+ runs or crashes."
+                      ? t("Performance logs will share automatically after 5m+ runs or crashes.")
                       : mode === "never"
-                      ? "Post-run performance log prompts disabled (manual sharing stays available)."
-                      : "Launcher will ask before sharing performance logs after 5m+ runs or crashes."
+                      ? t("Post-run performance log prompts disabled (manual sharing stays available).")
+                      : t("Launcher will ask before sharing performance logs after 5m+ runs or crashes.")
                   );
                 } catch (e) {
-                  showToast(`Could not save preference: ${e}`);
+                  showToast(t("Could not save preference: ${e}", { e: String(e) }));
                 }
               }}
               onUpdateSettings={async (next) => {
@@ -2191,14 +2191,14 @@ export default function App() {
               }}
               onPickCacheDir={async () => {
                 const picked = await api.pickFolder(
-                  "Select Cache Folder (VICTORY_CACHE_DIR)"
+                  t("Select Cache Folder (VICTORY_CACHE_DIR)")
                 );
                 if (!picked) return;
                 await handleUpdateSettings({
                   ...state.config.launch_settings,
                   cache_dir: picked,
                 });
-                showToast("Cache folder updated.");
+                showToast(t("Cache folder updated."));
               }}
               onSelectProfile={handleSelectProfile}
               onCreateProfile={handleCreateProfile}
@@ -2207,7 +2207,7 @@ export default function App() {
               onResetRecommended={handleResetRecommended}
               onCopyCommand={(cmd) => {
                 navigator.clipboard.writeText(cmd).catch(() => {});
-                showToast("CLI command copied.");
+                showToast(t("CLI command copied."));
               }}
               presentMonStatus={state.platform === "windows" ? presentMonStatus : null}
               installingPresentMon={installingPresentMon}
@@ -2216,9 +2216,9 @@ export default function App() {
                 try {
                   const status = await api.installPresentmonBinary();
                   setPresentMonStatus(status);
-                  showToast("Installed official MIT PresentMon console binary.");
+                  showToast(t("Installed official MIT PresentMon console binary."));
                 } catch (e) {
-                  showToast(`PresentMon install failed: ${e}`);
+                  showToast(t("PresentMon install failed: ${e}", { e: String(e) }));
                 } finally {
                   setInstallingPresentMon(false);
                 }
@@ -2229,7 +2229,7 @@ export default function App() {
                   await refreshPresentMonStatus();
                   showToast(msg);
                 } catch (e) {
-                  showToast(`ETW permission setup skipped: ${e}`);
+                  showToast(t("ETW permission setup skipped: ${e}", { e: String(e) }));
                 }
               }}
               fullPreloadDisabled={
@@ -2272,9 +2272,9 @@ export default function App() {
                 try {
                   const config = await api.resetDismissedBanners();
                   setState((prev) => (prev ? { ...prev, config } : prev));
-                  showToast("Restored dismissed Play tab banners.");
+                  showToast(t("Restored dismissed Play tab banners."));
                 } catch (e) {
-                  showToast(`Could not restore banners: ${e}`, "error");
+                  showToast(t("Could not restore banners: ${e}", { e: String(e) }), "error");
                 }
               }}
             />
@@ -2292,14 +2292,14 @@ export default function App() {
               }
               onRefreshMods={() => {
                 refreshMods();
-                showToast("Mods folder rescanned.");
+                showToast(t("Mods folder rescanned."));
               }}
               onOpenModsFolder={async () => {
                 try {
                   await api.openModsFolder();
                   refreshMods();
                 } catch (e) {
-                  showToast(`Could not open mods folder: ${e}`, "error");
+                  showToast(t("Could not open mods folder: ${e}", { e: String(e) }), "error");
                 }
               }}
               onAddModFile={async () => {
@@ -2316,10 +2316,10 @@ export default function App() {
                       fileName: res.file_name,
                     };
                   }
-                  showToast(`Added ${res.file_name} to mods folder.`);
+                  showToast(t("Added ${res.file_name} to mods folder.", { "res.file_name": res.file_name }));
                   return { status: "copied" as const, fileName: res.file_name };
                 } catch (e) {
-                  showToast(`Could not add mod: ${e}`, "error");
+                  showToast(t("Could not add mod: ${e}", { e: String(e) }), "error");
                   return { status: "error" as const };
                 } finally {
                   setModsBusy(false);
@@ -2330,9 +2330,9 @@ export default function App() {
                 try {
                   const res = await api.addModFile(sourcePath, true);
                   setModsState(res.state);
-                  showToast(`Updated ${res.file_name} in mods folder.`);
+                  showToast(t("Updated ${res.file_name} in mods folder.", { "res.file_name": res.file_name }));
                 } catch (e) {
-                  showToast(`Could not overwrite mod: ${e}`, "error");
+                  showToast(t("Could not overwrite mod: ${e}", { e: String(e) }), "error");
                 } finally {
                   setModsBusy(false);
                 }
@@ -2342,9 +2342,9 @@ export default function App() {
                 try {
                   const next = await api.toggleMod(modPath, enabled);
                   setModsState(next);
-                  showToast(enabled ? "Mod enabled." : "Mod disabled (renamed to .disabled).");
+                  showToast(enabled ? t("Mod enabled.") : t("Mod disabled (renamed to .disabled)."));
                 } catch (e) {
-                  showToast(`Could not toggle mod: ${e}`, "error");
+                  showToast(t("Could not toggle mod: ${e}", { e: String(e) }), "error");
                 } finally {
                   setModsBusy(false);
                 }
@@ -2354,9 +2354,9 @@ export default function App() {
                 try {
                   const next = await api.setAllModsEnabled(enabled);
                   setModsState(next);
-                  showToast(enabled ? "Enabled all mods." : "Disabled all mods.");
+                  showToast(enabled ? t("Enabled all mods.") : t("Disabled all mods."));
                 } catch (e) {
-                  showToast(`Bulk toggle error: ${e}`, "error");
+                  showToast(t("Bulk toggle error: ${e}", { e: String(e) }), "error");
                   refreshMods();
                 } finally {
                   setModsBusy(false);
@@ -2367,9 +2367,9 @@ export default function App() {
                 try {
                   const next = await api.removeModFile(modPath);
                   setModsState(next);
-                  showToast("Removed mod file.");
+                  showToast(t("Removed mod file."));
                 } catch (e) {
-                  showToast(`Could not remove mod: ${e}`, "error");
+                  showToast(t("Could not remove mod: ${e}", { e: String(e) }), "error");
                 } finally {
                   setModsBusy(false);
                 }
@@ -2381,11 +2381,11 @@ export default function App() {
                   setModsState(next);
                   showToast(
                     enabled
-                      ? "Restored winmm.dll beside MiniXS.exe."
-                      : "Safely disabled winmm.dll (renamed to winmm.dll.disabled)."
+                      ? t("Restored winmm.dll beside MiniXS.exe.")
+                      : t("Safely disabled winmm.dll (renamed to winmm.dll.disabled).")
                   );
                 } catch (e) {
-                  showToast(`Could not toggle winmm.dll: ${e}`, "error");
+                  showToast(t("Could not toggle winmm.dll: ${e}", { e: String(e) }), "error");
                 } finally {
                   setModsBusy(false);
                 }
@@ -2416,11 +2416,11 @@ export default function App() {
                 if (save_folders) {
                   setState((prev) => (prev ? { ...prev, save_folders } : prev));
                 }
-                showToast(dataDir ? "Switched active save folder." : "Reset to default save folder.");
+                showToast(dataDir ? t("Switched active save folder.") : t("Reset to default save folder."));
               }}
               onPickDataDir={async () => {
                 const picked = await api.pickFolder(
-                  "Select Saves / Data Folder (VICTORY_DATA_DIR / LARP_DATA_DIR)"
+                  t("Select Saves / Data Folder (VICTORY_DATA_DIR / LARP_DATA_DIR)")
                 );
                 if (!picked) return;
                 await handleUpdateSettings({
@@ -2431,7 +2431,7 @@ export default function App() {
                 if (save_folders) {
                   setState((prev) => (prev ? { ...prev, save_folders } : prev));
                 }
-                showToast("Saves folder updated.");
+                showToast(t("Saves folder updated."));
               }}
               onRefreshSaveFolders={async () => {
                 const [save_folders, migratable_save_sources, list] = await Promise.all([
@@ -2451,7 +2451,7 @@ export default function App() {
                   );
                 }
                 if (list) setSaveBackups(list);
-                showToast("Save folders and backups refreshed.");
+                showToast(t("Save folders and backups refreshed."));
               }}
               onCreateSaveBackup={async () => {
                 setSaveBackupBusy(true);
@@ -2460,10 +2460,10 @@ export default function App() {
                   const list = await api.listSaveBackups().catch(() => [created]);
                   setSaveBackups(list);
                   showToast(
-                    `Backed up ${created.file_count} save file(s) (${created.label}).`
+                    t("Backed up ${created.file_count} save file(s) (${created.label}).", { "created.file_count": created.file_count, "created.label": created.label })
                   );
                 } catch (e) {
-                  showToast(`Save backup failed: ${e}`, "error");
+                  showToast(t("Save backup failed: ${e}", { e: String(e) }), "error");
                 } finally {
                   setSaveBackupBusy(false);
                 }
@@ -2477,9 +2477,9 @@ export default function App() {
                   if (save_folders) {
                     setState((prev) => (prev ? { ...prev, save_folders } : prev));
                   }
-                  showToast("Restored save backup (previous saves backed up automatically).");
+                  showToast(t("Restored save backup (previous saves backed up automatically)."));
                 } catch (e) {
-                  showToast(`Restore failed: ${e}`, "error");
+                  showToast(t("Restore failed: ${e}", { e: String(e) }), "error");
                 } finally {
                   setSaveBackupBusy(false);
                 }
@@ -2515,7 +2515,7 @@ export default function App() {
                     `Imported ${copied} save file(s) into 7952987A\\saves (previous saves backed up automatically).`
                   );
                 } catch (e) {
-                  showToast(`Save import failed: ${e}`, "error");
+                  showToast(t("Save import failed: ${e}", { e: String(e) }), "error");
                 } finally {
                   setSaveBackupBusy(false);
                 }
@@ -2525,15 +2525,15 @@ export default function App() {
                 try {
                   const list = await api.deleteSaveBackup(backupId);
                   setSaveBackups(list);
-                  showToast("Deleted local save backup.");
+                  showToast(t("Deleted local save backup."));
                 } catch (e) {
-                  showToast(`Delete failed: ${e}`, "error");
+                  showToast(t("Delete failed: ${e}", { e: String(e) }), "error");
                 } finally {
                   setSaveBackupBusy(false);
                 }
               }}
               onOpenSavesFolder={() => {
-                api.openSavesFolder().catch((e) => showToast(`Could not open folder: ${e}`));
+                api.openSavesFolder().catch((e) => showToast(t("Could not open folder: ${e}", { e: String(e) })));
               }}
             />
           )}
@@ -2550,12 +2550,12 @@ export default function App() {
                   await refreshPresentMonStatus();
                   showToast(msg);
                 } catch (e) {
-                  showToast(`ETW permission setup skipped: ${e}`);
+                  showToast(t("ETW permission setup skipped: ${e}", { e: String(e) }));
                 }
               }}
               onRefreshRuns={() => {
                 refreshLabRuns();
-                showToast("Lab runs refreshed.");
+                showToast(t("Lab runs refreshed."));
               }}
               onRefreshRun={async (runId) => {
                 try {
@@ -2563,9 +2563,9 @@ export default function App() {
                   setLabRuns((prev) =>
                     prev.map((r) => (r.id === updated.id ? updated : r))
                   );
-                  showToast("Re-parsed run log and screenshots.");
+                  showToast(t("Re-parsed run log and screenshots."));
                 } catch (e) {
-                  showToast(`Refresh failed: ${e}`);
+                  showToast(t("Refresh failed: ${e}", { e: String(e) }));
                 }
               }}
               onAttachPresentmon={async (runId) => {
@@ -2577,15 +2577,15 @@ export default function App() {
                     prev.map((r) => (r.id === updated.id ? updated : r))
                   );
                   const kind = capturePath.toLowerCase().endsWith(".json")
-                    ? "CapFrameX JSON"
-                    : "PresentMon CSV";
+                    ? t("CapFrameX JSON")
+                    : t("PresentMon CSV");
                   showToast(
                     updated.attachments.presentmon_ready
-                      ? `${kind} attached (Ready).`
-                      : `${kind} attached.`
+                      ? t("${kind} attached (Ready).", { kind })
+                      : t("${kind} attached.", { kind })
                   );
                 } catch (e) {
-                  showToast(`Attach capture failed: ${e}`);
+                  showToast(t("Attach capture failed: ${e}", { e: String(e) }));
                 }
               }}
               onRevealPresentmon={(csvPath) =>
@@ -2599,13 +2599,13 @@ export default function App() {
                   const frames = matched?.attachments.presentmon_valid_frames ?? 0;
                   if (matched && (!matched.attachments.presentmon_ready || frames < 300)) {
                     showToast(
-                      `Report copied (note: only ${frames} PresentMon frames captured — PortWatch requires ≥ 300 frames / 1+ min).`
+                      t("Report copied (note: only ${frames} PresentMon frames captured — PortWatch requires ≥ 300 frames / 1+ min).", { frames })
                     );
                   } else {
-                    showToast("Objective PortWatch Lab report copied.");
+                    showToast(t("Objective PortWatch Lab report copied."));
                   }
                 } catch (e) {
-                  showToast(`Copy report failed: ${e}`);
+                  showToast(t("Copy report failed: ${e}", { e: String(e) }));
                 }
               }}
               onOpenScreenshotsFolder={() => api.openScreenshotsFolder().catch(() => {})}
@@ -2619,7 +2619,7 @@ export default function App() {
                   labRunId: run.id,
                   logPath: run.log_path,
                   sourceLabel: `${run.settings_summary.minivi_version} · ${
-                    run.preset === "portwatch-rt" ? "RT On" : "RT Off"
+                    run.preset === "portwatch-rt" ? "RT On" : t("RT Off")
                   } Lab run`,
                 });
               }}
@@ -2630,9 +2630,9 @@ export default function App() {
                 try {
                   const next = await api.deleteLabRun(runId);
                   setLabRuns(next);
-                  showToast("Lab run removed.");
+                  showToast(t("Lab run removed."));
                 } catch (e) {
-                  showToast(`Delete failed: ${e}`);
+                  showToast(t("Delete failed: ${e}", { e: String(e) }));
                 }
               }}
             />
@@ -2702,7 +2702,7 @@ export default function App() {
                   logPath: selectedLogPath || attachCandidate?.log_path || null,
                   sourceLabel: selectedFile
                     ? selectedFile.name
-                    : `Live Session (${state.session_logs.length} lines)`,
+                    : t("Live Session (${state.session_logs.length} lines)", { "state.session_logs.length": state.session_logs.length }),
                 });
               }}
               onExportZip={handleExportZip}
@@ -2727,7 +2727,7 @@ export default function App() {
                     )
                     .catch(() => {});
                 } catch (e) {
-                  showToast(`MiniXS Doctor could not analyze log: ${e}`, "error");
+                  showToast(t("MiniXS Doctor could not analyze log: ${e}", { e: String(e) }), "error");
                 } finally {
                   setDoctorBusyPath(null);
                 }
@@ -2756,7 +2756,7 @@ export default function App() {
                 if (res.verify.ok && res.config) {
                   setState((prev) => (prev ? { ...prev, config: res.config! } : prev));
                   showToast(
-                    `Tester key verified — welcome, ${res.verify.tester_name ?? "Tester"}!`
+                    t("Tester key verified — welcome, ${res.verify.tester_name ?? \"Tester\"}!", { "res.verify.tester_name ?? \"Tester\"": res.verify.tester_name ?? "Tester" })
                   );
                 }
                 return res;
@@ -2764,40 +2764,40 @@ export default function App() {
               onClearTesterKey={async () => {
                 const config = await api.clearTesterKey();
                 setState((prev) => (prev ? { ...prev, config } : prev));
-                showToast("Signed out of Selected Tester mode.");
+                showToast(t("Signed out of Selected Tester mode."));
               }}
               onUpdateTesterName={async (name) => {
                 const config = await api.updateTesterName(name);
                 setState((prev) => (prev ? { ...prev, config } : prev));
-                showToast("Display name updated.");
+                showToast(t("Display name updated."));
               }}
               onCopyVerifyCommand={async () => {
                 const savedKey = state.config.tester_key?.trim();
                 if (!savedKey) {
-                  showToast("No saved tester token found.", "error");
+                  showToast(t("No saved tester token found."), "error");
                   return false;
                 }
                 try {
                   await navigator.clipboard.writeText(`!verify ${savedKey}`);
-                  showToast("Copied !verify command — DM MiniXS_Bot on Fluxer to unlock #testers.");
+                  showToast(t("Copied !verify command — DM MiniXS_Bot on Fluxer to unlock #testers."));
                   return true;
                 } catch {
-                  showToast("Could not copy !verify command to clipboard.", "error");
+                  showToast(t("Could not copy !verify command to clipboard."), "error");
                   return false;
                 }
               }}
               onCopyTesterToken={async () => {
                 const savedKey = state.config.tester_key?.trim();
                 if (!savedKey) {
-                  showToast("No saved tester token found.", "error");
+                  showToast(t("No saved tester token found."), "error");
                   return false;
                 }
                 try {
                   await navigator.clipboard.writeText(savedKey);
-                  showToast("Tester token copied to clipboard.");
+                  showToast(t("Tester token copied to clipboard."));
                   return true;
                 } catch {
-                  showToast("Could not copy tester token to clipboard.", "error");
+                  showToast(t("Could not copy tester token to clipboard."), "error");
                   return false;
                 }
               }}
@@ -2815,7 +2815,7 @@ export default function App() {
                         }
                       : prev
                   );
-                  showToast("Tester application submitted — pending review.");
+                  showToast(t("Tester application submitted — pending review."));
                   void checkAndAutoClaimTesterKey();
                 }
                 return res;
@@ -2834,8 +2834,8 @@ export default function App() {
                 if (res.ok) {
                   showToast(
                     res.id != null
-                      ? `Feedback report #${res.id} submitted.`
-                      : "Feedback report submitted."
+                      ? t("Feedback report #${res.id} submitted.", { "res.id": res.id })
+                      : t("Feedback report submitted.")
                   );
                 }
                 return res;
@@ -2859,8 +2859,8 @@ export default function App() {
               <span className={`dot ${state.toolchain.ready_to_build ? "ok" : "warn"}`} />
               <span>
                 {state.toolchain.ready_to_build
-                  ? `Toolchain: ${state.toolchain.linker_kind.toUpperCase()}`
-                  : "Toolchain incomplete"}
+                  ? t("Toolchain: ${state.toolchain.linker_kind.toUpperCase()}", { "state.toolchain.linker_kind.toUpperCase()": state.toolchain.linker_kind.toUpperCase() })
+                  : t("Toolchain incomplete")}
               </span>
             </span>
           )}
@@ -2886,7 +2886,7 @@ export default function App() {
         >
           <div className="modal-dialog">
             <h2 id="input-mode-modal-title" className="modal-title">
-              Choose Your Input Method
+              {t("Choose Your Input Method")}
             </h2>
             <p className="modal-desc">
               MiniXS uses either <strong>{t("Controller")}</strong> or <strong>{t("Keyboard + Mouse")}</strong>{" "}
@@ -2904,10 +2904,10 @@ export default function App() {
                     const config = await api.setInputModePreference(false);
                     setState((prev) => (prev ? { ...prev, config } : prev));
                     showToast(
-                      "Input set to Controller. You can change this anytime in Settings."
+                      t("Input set to Controller. You can change this anytime in Settings.")
                     );
                   } catch (e) {
-                    showToast(`Could not save input mode: ${e}`);
+                    showToast(t("Could not save input mode: ${e}", { e: String(e) }));
                   } finally {
                     setSavingInputMode(false);
                   }
@@ -2933,10 +2933,10 @@ export default function App() {
                     const config = await api.setInputModePreference(true);
                     setState((prev) => (prev ? { ...prev, config } : prev));
                     showToast(
-                      "Input set to Keyboard + Mouse. You can change this anytime in Settings."
+                      t("Input set to Keyboard + Mouse. You can change this anytime in Settings.")
                     );
                   } catch (e) {
-                    showToast(`Could not save input mode: ${e}`);
+                    showToast(t("Could not save input mode: ${e}", { e: String(e) }));
                   } finally {
                     setSavingInputMode(false);
                   }
@@ -3001,7 +3001,7 @@ export default function App() {
                   />
                   <span className="consent-option-body">
                     <span className="consent-option-title">
-                      Active-User Presence (Online Count Only)
+                      {t("Active-User Presence (Online Count Only)")}
                     </span>
                     <span className="consent-option-sub">
                       Counts this install as active without sending hardware specs, MiniXS version,
@@ -3046,8 +3046,8 @@ export default function App() {
               {!hasNewConsentChecked && (
                 <span className="consent-endpoint-note">
                   {consentPreviewOpen
-                    ? "Preview of payload if enabled above:"
-                    : "Check one or both boxes to enable, or click Close."}
+                    ? t("Preview of payload if enabled above:")
+                    : t("Check one or both boxes to enable, or click Close.")}
                 </span>
               )}
             </div>
@@ -3106,7 +3106,7 @@ export default function App() {
                 <AlertTriangle size={22} strokeWidth={2.1} className="prelaunch-warn-icon" />
                 <div>
                   <h2 id="fsr-720p-guard-title" className="modal-title">
-                    720p + FSR / FSR 4 can crash on launch (+0x28f03e8)
+                    {t("720p + FSR / FSR 4 can crash on launch (+0x28f03e8)")}
                   </h2>
                   <p className="modal-desc" style={{ marginTop: 4 }}>
                     Running MiniXS at <strong>720p</strong> with <strong>{t("FSR")}</strong> enabled is
@@ -3147,10 +3147,10 @@ export default function App() {
                     const config = await api.saveLaunchSettings(nextSettings);
                     setState((prev) => (prev ? { ...prev, config } : prev));
                     setGuardrailModal(null);
-                    showToast("Switched resolution to 1080p — launching MiniXS.");
+                    showToast(t("Switched resolution to 1080p — launching MiniXS."));
                     await executeLaunchPlay();
                   } catch (e) {
-                    showToast(`Could not update resolution: ${e}`, "error");
+                    showToast(t("Could not update resolution: ${e}", { e: String(e) }), "error");
                   } finally {
                     setGuardrailBusy(false);
                   }
@@ -3161,7 +3161,7 @@ export default function App() {
                   <span className="lab-badge ok">{t("Recommended")}</span>
                 </span>
                 <span className="prelaunch-warn-action-sub">
-                  Keeps FSR upscaling active while avoiding the 720p + FSR 4 crash.
+                  {t("Keeps FSR upscaling active while avoiding the 720p + FSR 4 crash.")}
                 </span>
               </button>
 
@@ -3181,10 +3181,10 @@ export default function App() {
                     const config = await api.saveLaunchSettings(nextSettings);
                     setState((prev) => (prev ? { ...prev, config } : prev));
                     setGuardrailModal(null);
-                    showToast("Disabled FSR upscaler — launching MiniXS at 720p.");
+                    showToast(t("Disabled FSR upscaler — launching MiniXS at 720p."));
                     await executeLaunchPlay();
                   } catch (e) {
-                    showToast(`Could not update upscaler: ${e}`, "error");
+                    showToast(t("Could not update upscaler: ${e}", { e: String(e) }), "error");
                   } finally {
                     setGuardrailBusy(false);
                   }
@@ -3194,7 +3194,7 @@ export default function App() {
                   <span>{t("Turn Upscaler Off & Play at 720p")}</span>
                 </span>
                 <span className="prelaunch-warn-action-sub">
-                  Keeps 720p output without FSR upscaling.
+                  {t("Keeps 720p output without FSR upscaling.")}
                 </span>
               </button>
 
@@ -3211,7 +3211,7 @@ export default function App() {
                   <span>{t("Launch Anyway")}</span>
                 </span>
                 <span className="prelaunch-warn-action-sub">
-                  Continue with 720p + FSR as currently configured.
+                  {t("Continue with 720p + FSR as currently configured.")}
                 </span>
               </button>
             </div>
@@ -3280,10 +3280,10 @@ export default function App() {
                     const config = await api.saveLaunchSettings(nextSettings);
                     setState((prev) => (prev ? { ...prev, config } : prev));
                     setGuardrailModal(null);
-                    showToast("Switched to Safe 1080p + RT Off — launching MiniXS.");
+                    showToast(t("Switched to Safe 1080p + RT Off — launching MiniXS."));
                     await executeLaunchPlay();
                   } catch (e) {
-                    showToast(`Could not update settings: ${e}`, "error");
+                    showToast(t("Could not update settings: ${e}", { e: String(e) }), "error");
                   } finally {
                     setGuardrailBusy(false);
                   }
@@ -3294,7 +3294,7 @@ export default function App() {
                   <span className="lab-badge ok">{t("Recommended")}</span>
                 </span>
                 <span className="prelaunch-warn-action-sub">
-                  Series S 1080p, Ray Tracing Off, and Auto Stream Budget (DXGI Smart Memory).
+                  {t("Series S 1080p, Ray Tracing Off, and Auto Stream Budget (DXGI Smart Memory).")}
                 </span>
               </button>
 
@@ -3339,7 +3339,7 @@ export default function App() {
                 <AlertTriangle size={22} strokeWidth={2.1} className="prelaunch-warn-icon" />
                 <div>
                   <h2 id="series-x-rt-off-title" className="modal-title">
-                    Series X + RT Off causes white/blue overexposure
+                    {t("Series X + RT Off causes white/blue overexposure")}
                   </h2>
                   <p className="modal-desc" style={{ marginTop: 4 }}>
                     On <strong>MiniXS v2.0.0</strong>, launching with{" "}
@@ -3374,7 +3374,7 @@ export default function App() {
                   <span className="lab-badge ok">{t("Recommended")}</span>
                 </span>
                 <span className="prelaunch-warn-action-sub">
-                  Avoids overexposure completely with clean lighting and lower VRAM usage.
+                  {t("Avoids overexposure completely with clean lighting and lower VRAM usage.")}
                 </span>
               </button>
 
@@ -3385,8 +3385,8 @@ export default function App() {
                 onClick={handleSeriesXModalEnableHwRt}
                 title={
                   (hw ?? state.hardware).gpu.supports_dxr11
-                    ? "Enable Hardware RT (DXR 1.1) on Series X and launch"
-                    : "Requires a DXR 1.1 GPU (NVIDIA RTX, AMD RDNA 2+, or Intel Arc)"
+                    ? t("Enable Hardware RT (DXR 1.1) on Series X and launch")
+                    : t("Requires a DXR 1.1 GPU (NVIDIA RTX, AMD RDNA 2+, or Intel Arc)")
                 }
               >
                 <span className="prelaunch-warn-action-title">
@@ -3397,8 +3397,8 @@ export default function App() {
                 </span>
                 <span className="prelaunch-warn-action-sub">
                   {(hw ?? state.hardware).gpu.supports_dxr11
-                    ? "Full Series X RTGI indirect lighting (~270 MB VRAM, no overexposure)."
-                    : "Unavailable — detected GPU does not report DXR 1.1 Hardware RT support."}
+                    ? t("Full Series X RTGI indirect lighting (~270 MB VRAM, no overexposure).")
+                    : t("Unavailable — detected GPU does not report DXR 1.1 Hardware RT support.")}
                 </span>
               </button>
 
@@ -3410,7 +3410,7 @@ export default function App() {
               >
                 <span className="prelaunch-warn-action-title">{t("Launch Anyway")}</span>
                 <span className="prelaunch-warn-action-sub">
-                  Proceed with Series X + RT Off (expect white/blue overexposure on v2.0.0).
+                  {t("Proceed with Series X + RT Off (expect white/blue overexposure on v2.0.0).")}
                 </span>
               </button>
             </div>
@@ -3445,10 +3445,10 @@ export default function App() {
             try {
               const config = await api.setPerfLogShareMode("never");
               setState((prev) => (prev ? { ...prev, config } : prev));
-              showToast("Won't ask again. You can still share manually from Logs or Lab Runs.");
+              showToast(t("Won't ask again. You can still share manually from Logs or Lab Runs."));
             } catch (e) {
               const errMsg = e instanceof Error ? e.message : String(e);
-              showToast(`Could not save preference: ${errMsg}`, "error");
+              showToast(t("Could not save preference: ${errMsg}", { errMsg }), "error");
             } finally {
               setPerfLogShareError(null);
               setPerfLogShareTarget(null);
@@ -3501,7 +3501,7 @@ export default function App() {
             } catch (e) {
               const errMsg = e instanceof Error ? e.message : String(e);
               setPerfLogShareError(errMsg);
-              showToast(`Could not share log: ${errMsg}`, "error");
+              showToast(t("Could not share log: ${errMsg}", { errMsg }), "error");
             } finally {
               perfLogShareLockRef.current = false;
               setSharingPerfLog(false);
@@ -3519,7 +3519,7 @@ export default function App() {
             try {
               const res = await api.clearStaleShaderCache();
               showToast(
-                `Cleaned old shader/blob cache: freed ${res.freed_mb.toFixed(1)} MB (pipeline lists preserved).`
+                t("Cleaned old shader/blob cache: freed ${res.freed_mb.toFixed(1)} MB (pipeline lists preserved).", { "res.freed_mb.toFixed(1)": res.freed_mb.toFixed(1) })
               );
               api
                 .refreshPreflight()
@@ -3529,14 +3529,14 @@ export default function App() {
                 .catch(() => {});
               return res;
             } catch (e) {
-              showToast(`Could not clean cache: ${e}`, "error");
+              showToast(t("Could not clean cache: ${e}", { e: String(e) }), "error");
               return null;
             }
           }}
           onOpenCacheFolder={() => {
             api
               .openCacheFolder(false)
-              .catch((e) => showToast(`Could not open cache folder: ${e}`, "error"));
+              .catch((e) => showToast(t("Could not open cache folder: ${e}", { e: String(e) }), "error"));
           }}
           onSwitchSafePreset={async () => {
             try {
@@ -3545,9 +3545,9 @@ export default function App() {
                 ? await api.selectProfile("safe-8gb-16gb")
                 : await api.autoTuneForPc();
               setState((prev) => (prev ? { ...prev, config } : prev));
-              showToast("Switched to Safe Preset (Series S / Auto Stream Budget).");
+              showToast(t("Switched to Safe Preset (Series S / Auto Stream Budget)."));
             } catch (e) {
-              showToast(`Could not switch preset: ${e}`, "error");
+              showToast(t("Could not switch preset: ${e}", { e: String(e) }), "error");
             }
           }}
           onOpenSetup={() => setActiveTab("setup")}

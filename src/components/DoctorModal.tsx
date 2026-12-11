@@ -104,7 +104,7 @@ export function DoctorModal({
       if (res) {
         const kept =
           res.preserved_files.length > 0
-            ? ` (kept ${res.preserved_files.map((p) => p.split("\\").pop()).join(", ")})`
+            ? ` ${t("(kept {files})", { files: res.preserved_files.map((p) => p.split("\\").pop()).join(", ") })}`
             : "";
         setAppliedNotes((prev) => [
           ...prev,
@@ -120,7 +120,7 @@ export function DoctorModal({
     setBusyAction("switch_safe_preset");
     try {
       await onSwitchSafePreset();
-      setAppliedNotes((prev) => [...prev, "Switched to 8 GB VRAM / 16 GB RAM Safe Preset"]);
+      setAppliedNotes((prev) => [...prev, t("Switched to 8 GB VRAM / 16 GB RAM Safe Preset")]);
     } finally {
       setBusyAction(null);
     }
@@ -362,8 +362,8 @@ export function DoctorModal({
                   <Trash2 size={13} />
                   <span>
                     {busyAction === "clean_stale_cache"
-                      ? "Cleaning Cache..."
-                      : "Clean Old Cache (Keep Pipeline List)"}
+                      ? t("Cleaning Cache...")
+                      : t("Clean Old Cache (Keep Pipeline List)")}
                   </span>
                 </button>
               )}
@@ -377,8 +377,8 @@ export function DoctorModal({
                   <Sparkles size={13} />
                   <span>
                     {busyAction === "switch_safe_preset"
-                      ? "Switching..."
-                      : "Switch to Safe Preset"}
+                      ? t("Switching...")
+                      : t("Switch to Safe Preset")}
                   </span>
                 </button>
               )}
@@ -423,7 +423,7 @@ export function DoctorModal({
                   marginBottom: 6,
                 }}
               >
-                Recommended Fix Steps
+                {t("Recommended Fix Steps")}
               </div>
               <ol
                 style={{
@@ -457,7 +457,7 @@ export function DoctorModal({
                   marginBottom: 6,
                 }}
               >
-                Likely Causes
+                {t("Likely Causes")}
               </div>
               <ul
                 style={{
@@ -507,7 +507,7 @@ export function DoctorModal({
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   {evidenceOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                   <ShieldAlert size={13} />
-                  <span>Matched log lines ({report.evidence_lines.length})</span>
+                  <span>{t("Matched log lines ({n})", { n: report.evidence_lines.length })}</span>
                 </span>
                 <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
                   {report.log_file}
@@ -557,7 +557,7 @@ export function DoctorModal({
               title={t("Copy formatted Markdown summary for #help-and-bugs")}
             >
               {copied ? <Check size={13} style={{ color: "var(--ok)" }} /> : <Copy size={13} />}
-              <span>{copied ? "Copied!" : "Copy Doctor Summary"}</span>
+              <span>{copied ? t("Copied!") : t("Copy Doctor Summary")}</span>
             </button>
             <button
               type="button"
@@ -577,7 +577,7 @@ export function DoctorModal({
             disabled={Boolean(busyAction)}
             onClick={onClose}
           >
-            Close
+            {t("Close")}
           </button>
         </div>
       </div>

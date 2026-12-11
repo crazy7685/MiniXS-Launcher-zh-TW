@@ -35,7 +35,7 @@ interface RunAnalyticsPanelProps {
 }
 
 function fmtDuration(secs: number | null): string {
-  if (secs == null || !Number.isFinite(secs) || secs < 0) return "N/A";
+  if (secs == null || !Number.isFinite(secs) || secs < 0) return t("N/A");
   const total = Math.round(secs);
   const mins = Math.floor(total / 60);
   const rem = total % 60;
@@ -61,11 +61,11 @@ function mbToGb(mb: number | null): number | null {
 
 function fmtGb(mb: number | null): string {
   const gb = mbToGb(mb);
-  return gb == null ? "N/A" : `${gb.toFixed(1)} GB`;
+  return gb == null ? t("N/A") : `${gb.toFixed(1)} GB`;
 }
 
 function fmtNum(v: number | null, digits = 1, suffix = ""): string {
-  if (v == null || !Number.isFinite(v)) return "N/A";
+  if (v == null || !Number.isFinite(v)) return t("N/A");
   return `${v.toFixed(digits)}${suffix}`;
 }
 
@@ -259,7 +259,7 @@ function FpsFrametimeChart({
         <div className="analytics-chart-legend">
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#22c55e" }} />
-            FPS
+            {t("FPS")}
           </span>
           <button
             type="button"
@@ -267,15 +267,15 @@ function FpsFrametimeChart({
             onClick={() => setShowFrametime((v) => !v)}
           >
             <span className="legend-swatch dashed" style={{ borderColor: "#f59e0b" }} />
-            Frame Time (ms)
+            {t("Frame Time (ms)")}
           </button>
           <span className="legend-item muted">
             <span className="legend-box menu" />
-            Menu / Load
+            {t("Menu / Load")}
           </span>
           <span className="legend-item muted">
             <span className="legend-box compile" />
-            Compiling
+            {t("Compiling")}
           </span>
         </div>
       </div>
@@ -422,19 +422,19 @@ function FpsFrametimeChart({
         {hovered && (
           <div className="analytics-hover-bar mono">
             <span>t = {fmtAxisTime(hovered.t_secs)}</span>
-            <span style={{ color: "#22c55e" }}>{hovered.fps.toFixed(1)} fps</span>
+            <span style={{ color: "#22c55e" }}>{hovered.fps.toFixed(1)}${t(" fps")}</span>
             <span style={{ color: "#f59e0b" }}>{hovered.frametime_ms.toFixed(1)} ms</span>
-            <span>{hovered.draws.toLocaleString()} draws</span>
+            <span>{t("{count} draws", { count: hovered.draws.toLocaleString() })}</span>
             <span
               className={`analytics-phase-tag ${
                 hovered.compiling ? "compile" : hovered.in_world ? "world" : "menu"
               }`}
             >
               {hovered.compiling
-                ? "Compiling Pipelines"
+                ? t("Compiling Pipelines")
                 : hovered.in_world
-                ? "In-World"
-                : "Menu / Loading"}
+                ? t("In-World")
+                : t("Menu / Loading")}
             </span>
           </div>
         )}
@@ -480,7 +480,7 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
           </div>
         </div>
         <div className="analytics-chart-empty">
-          No VRAM or RAM memory telemetry lines were recorded in this log.
+          {t("No VRAM or RAM memory telemetry lines were recorded in this log.")}
         </div>
       </div>
     );
@@ -548,15 +548,15 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
         <div className="analytics-chart-legend">
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#38bdf8" }} />
-            Dedicated VRAM
+            {t("Dedicated VRAM")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch dashed" style={{ borderColor: "#ef4444" }} />
-            DXGI Budget
+            {t("DXGI Budget")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#a78bfa" }} />
-            System RAM
+            {t("System RAM")}
           </span>
           {hasAnyCommit && (
             <button
@@ -565,7 +565,7 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
               onClick={() => setShowCommit((v) => !v)}
             >
               <span className="legend-swatch dashed" style={{ borderColor: "#94a3b8" }} />
-              Commit
+              {t("Commit")}
             </button>
           )}
         </div>
@@ -733,7 +733,7 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
             )}
             {hoverSnapshot.commit != null && (
               <span style={{ color: "var(--text-muted)" }}>
-                Commit {fmtGb(hoverSnapshot.commit)}
+                {t("Commit")} {fmtGb(hoverSnapshot.commit)}
               </span>
             )}
           </div>
@@ -785,7 +785,7 @@ function TimingBreakdownChart({
           </div>
         </div>
         <div className="analytics-chart-empty">
-          No CPU prep / GPU / copyback timing samples were recorded in this log.
+          {t("No CPU prep / GPU / copyback timing samples were recorded in this log.")}
         </div>
       </div>
     );
@@ -830,15 +830,15 @@ function TimingBreakdownChart({
         <div className="analytics-chart-legend">
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#38bdf8" }} />
-            CPU Prep
+            {t("CPU Prep")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#f59e0b" }} />
-            GPU
+            {t("GPU")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#f472b6" }} />
-            Copyback
+            {t("Copyback")}
           </span>
         </div>
       </div>
@@ -981,10 +981,10 @@ function TimingBreakdownChart({
               <span style={{ color: "#38bdf8" }}>Prep {hovered.prep_ms.toFixed(1)} ms</span>
             )}
             {hovered.gpu_ms != null && (
-              <span style={{ color: "#f59e0b" }}>GPU {hovered.gpu_ms.toFixed(1)} ms</span>
+              <span style={{ color: "#f59e0b" }}>{t("GPU")} {hovered.gpu_ms.toFixed(1)} ms</span>
             )}
             {hovered.copyback_ms != null && (
-              <span style={{ color: "#f472b6" }}>Copyback {hovered.copyback_ms.toFixed(1)} ms</span>
+              <span style={{ color: "#f472b6" }}>{t("Copyback")} {hovered.copyback_ms.toFixed(1)} ms</span>
             )}
           </div>
         )}
@@ -1029,9 +1029,9 @@ export function RunAnalyticsPanel({
       <div className="analytics-shell">
         <div className="notice-strip err">
           <AlertTriangle size={14} />
-          <span>Could not parse run analytics: {error}</span>
+          <span>{t("Could not parse run analytics: {error}", { error })}</span>
           <button type="button" className="btn" onClick={onSwitchToRawLog}>
-            Open Raw Log
+            {t("Open Raw Log")}
           </button>
         </div>
       </div>
@@ -1042,8 +1042,7 @@ export function RunAnalyticsPanel({
     return (
       <div className="analytics-shell">
         <div className="analytics-loading">
-          Select any <span className="mono">minixs-play-*.log</span> or{" "}
-          <span className="mono">minivi-play-*.log</span> above to view charts and session KPIs.
+          {t("Select any minixs-play-*.log or minivi-play-*.log above to view charts and session KPIs.")}
         </div>
       </div>
     );
@@ -1055,13 +1054,13 @@ export function RunAnalyticsPanel({
   const deltaFps = makeDelta(kpis.avg_fps, cmp?.avg_fps ?? null, {
     higherIsBetter: true,
     digits: 1,
-    suffix: " fps",
+    suffix: t(" fps"),
   });
   const deltaVram = makeDelta(kpis.peak_dedicated_vram_mb, cmp?.peak_dedicated_vram_mb ?? null, {
     higherIsBetter: false,
     digits: 1,
     scale: 1 / 1024,
-    suffix: " GB VRAM",
+    suffix: t(" GB VRAM"),
   });
   const deltaRam = makeDelta(
     kpis.peak_ram_mb ?? kpis.peak_commit_mb,
@@ -1070,18 +1069,18 @@ export function RunAnalyticsPanel({
       higherIsBetter: false,
       digits: 1,
       scale: 1 / 1024,
-      suffix: " GB RAM",
+      suffix: t(" GB RAM"),
     }
   );
   const deltaPrep = makeDelta(kpis.median_prep_ms, cmp?.median_prep_ms ?? null, {
     higherIsBetter: false,
     digits: 1,
-    suffix: " ms prep",
+    suffix: t(" ms prep"),
   });
   const deltaGpu = makeDelta(kpis.median_gpu_ms, cmp?.median_gpu_ms ?? null, {
     higherIsBetter: false,
     digits: 1,
-    suffix: " ms GPU",
+    suffix: t(" ms GPU"),
   });
 
   const vramOverBudget =
@@ -1113,7 +1112,7 @@ export function RunAnalyticsPanel({
           )}
           {metadata.console && (
             <span className="lab-badge mono">
-              {metadata.console === "series-s" ? "Series S" : "Series X"}
+              {metadata.console === "series-s" ? t("Series S") : t("Series X")}
             </span>
           )}
           {metadata.resolution && <span className="lab-badge mono">{metadata.resolution}</span>}
@@ -1131,9 +1130,9 @@ export function RunAnalyticsPanel({
           )}
           {metadata.duration_secs != null && (
             <span className="analytics-meta-note mono">
-              Duration {fmtDuration(metadata.duration_secs)}
+              {t("Duration {duration}", { duration: fmtDuration(metadata.duration_secs) })}
               {metadata.shader_compile_secs != null && metadata.shader_compile_secs > 0
-                ? ` · Compiling ${fmtDuration(metadata.shader_compile_secs)}`
+                ? ` · ${t("Compiling {duration}", { duration: fmtDuration(metadata.shader_compile_secs) })}`
                 : ""}
             </span>
           )}
@@ -1150,7 +1149,7 @@ export function RunAnalyticsPanel({
             disabled={otherLogs.length === 0}
           >
             <option value="">
-              {otherLogs.length === 0 ? "No other logs to compare" : "Compare against..."}
+              {otherLogs.length === 0 ? t("No other logs to compare") : t("Compare against...")}
             </option>
             {otherLogs.map((f) => (
               <option key={f.path} value={f.path}>
@@ -1177,7 +1176,7 @@ export function RunAnalyticsPanel({
         <div className="analytics-compare-strip">
           <span className="analytics-compare-label mono">
             {loadingCompare
-              ? "Loading baseline run..."
+              ? t("Loading baseline run...")
               : `vs ${
                   compareSeries?.metadata.minivi_version ??
                   compareSeries?.metadata.file_name ??
@@ -1203,7 +1202,7 @@ export function RunAnalyticsPanel({
               )}
               {!deltaFps && !deltaVram && !deltaRam && !deltaPrep && !deltaGpu && (
                 <span style={{ color: "var(--text-muted)", fontSize: 11.5 }}>
-                  No overlapping in-world metrics between these two logs.
+                  {t("No overlapping in-world metrics between these two logs.")}
                 </span>
               )}
             </div>
@@ -1249,10 +1248,10 @@ export function RunAnalyticsPanel({
           </div>
           <div className="analytics-kpi-sub mono">
             {kpis.peak_shared_vram_mb != null && kpis.peak_shared_vram_mb > 0
-              ? `Shared peak ${fmtGb(kpis.peak_shared_vram_mb)}`
+              ? t("Shared peak {value}", { value: fmtGb(kpis.peak_shared_vram_mb) })
               : vramOverBudget
-              ? "Hit DXGI budget ceiling"
-              : "Within DXGI budget"}
+              ? t("Hit DXGI budget ceiling")
+              : t("Within DXGI budget")}
           </div>
         </div>
 
@@ -1270,8 +1269,8 @@ export function RunAnalyticsPanel({
           </div>
           <div className="analytics-kpi-sub mono">
             {kpis.peak_commit_mb != null
-              ? `Commit peak ${fmtGb(kpis.peak_commit_mb)}`
-              : "Working set peak"}
+              ? t("Commit peak {value}", { value: fmtGb(kpis.peak_commit_mb) })
+              : t("Working set peak")}
           </div>
         </div>
 
@@ -1288,7 +1287,7 @@ export function RunAnalyticsPanel({
             {fmtNum(kpis.median_prep_ms, 1, " ms")}
           </div>
           <div className="analytics-kpi-sub mono">
-            GPU {fmtNum(kpis.median_gpu_ms, 1, "ms")} · Copy{" "}
+            {t("GPU")} {fmtNum(kpis.median_gpu_ms, 1, "ms")} · Copy{" "}
             {fmtNum(kpis.median_copyback_ms, 1, "ms")}
           </div>
         </div>
@@ -1305,7 +1304,7 @@ export function RunAnalyticsPanel({
           </div>
           <div className="analytics-kpi-sub mono">
             {kpis.avg_copies_mb_per_frame != null
-              ? `Copies ${kpis.avg_copies_mb_per_frame.toFixed(1)} MB/frame`
+              ? t("Copies {value} MB/frame", { value: kpis.avg_copies_mb_per_frame.toFixed(1) })
               : `In-world ${fmtDuration(metadata.in_world_duration_secs)}`}
           </div>
         </div>
@@ -1318,10 +1317,10 @@ export function RunAnalyticsPanel({
             className="analytics-kpi-val mono"
             style={{ color: kpis.error_count > 0 ? "var(--err)" : "var(--text-primary)" }}
           >
-            {kpis.error_count} err · {kpis.warning_count} warn
+            {t("{errors} err · {warnings} warn", { errors: kpis.error_count, warnings: kpis.warning_count })}
           </div>
           <div className="analytics-kpi-sub mono">
-            Dropped draws: {kpis.dropped_draws_total.toLocaleString()}
+            {t("Dropped draws: {count}", { count: kpis.dropped_draws_total.toLocaleString() })}
           </div>
         </div>
       </div>

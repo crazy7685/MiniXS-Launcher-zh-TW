@@ -130,7 +130,7 @@ export function ModsView({
             </span>
           </h1>
           <p className="view-sub">
-            Native <span className="mono">.dll</span> / <span className="mono">.asi</span> loader
+            {t("Native")} <span className="mono">.dll</span> / <span className="mono">.asi</span> loader
             and <span className="mono">{t("victory_on_title_mapped")}</span> hooks (e.g., VISE / SHVI).{" "}
             {mods.length > 0 ? (
               <span>
@@ -206,7 +206,7 @@ export function ModsView({
               Your files in <span className="mono">mods\</span> are never modified or deleted when
               running Lab presets.
               {hasActiveWinmm
-                ? ` Because Windows delay-loads winmm.dll beside ${exeLabel} even with LARP_NO_MODS=1, disable the proxy card below before launching a clean Lab run.`
+                ? ` ${t("Because Windows delay-loads winmm.dll beside {exe} even with LARP_NO_MODS=1, disable the proxy card below before launching a clean Lab run.", { exe: exeLabel })}`
                 : ""}
             </span>
           </div>
@@ -234,7 +234,7 @@ export function ModsView({
                 <span className="mono">{pendingOverwrite.fileName}</span> already exists in your
                 mods folder.
               </strong>{" "}
-              Overwrite it with the newly selected file?
+              {t("Overwrite it with the newly selected file?")}
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
@@ -244,7 +244,7 @@ export function ModsView({
               disabled={modsBusy}
               onClick={() => setPendingOverwrite(null)}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="button"
@@ -256,7 +256,7 @@ export function ModsView({
                 await onConfirmOverwriteMod(src);
               }}
             >
-              Overwrite Mod
+              {t("Overwrite Mod")}
             </button>
           </div>
         </div>
@@ -265,7 +265,7 @@ export function ModsView({
       {/* Dedicated winmm.dll Proxy Card (when detected active or disabled beside active exe) */}
       {(hasActiveWinmm || hasDisabledWinmm) && (
         <section className="section-block" style={{ marginBottom: 18 }}>
-          <h2 className="section-heading">winmm.dll Proxy ({exeLabel})</h2>
+          <h2 className="section-heading">{t("winmm.dll Proxy ({exe})", { exe: exeLabel })}</h2>
           <div className="flat-list">
             <div
               className="flat-row"
@@ -293,8 +293,8 @@ export function ModsView({
                   )}
                   <span>
                     {hasActiveWinmm
-                      ? `winmm.dll Proxy Active Beside ${exeLabel}`
-                      : `winmm.dll Proxy Disabled Beside ${exeLabel}`}
+                      ? t("winmm.dll Proxy Active Beside {exe}", { exe: exeLabel })
+                      : t("winmm.dll Proxy Disabled Beside {exe}", { exe: exeLabel })}
                   </span>
                   <span
                     className="mono"
@@ -306,13 +306,13 @@ export function ModsView({
                       color: hasActiveWinmm ? "var(--warn)" : "var(--ok)",
                     }}
                   >
-                    {hasActiveWinmm ? "ACTIVE" : "DISABLED"}
+                    {hasActiveWinmm ? t("ACTIVE") : t("DISABLED")}
                   </span>
                 </span>
                 <span className="flat-row-sub">
                   {hasActiveWinmm
-                    ? `Windows loads winmm.dll beside ${exeLabel} even when LARP_NO_MODS=1 is set. Disable it safely (renames to winmm.dll.disabled) before clean PortWatch Lab runs.`
-                    : `Safely renamed to winmm.dll.disabled beside ${exeLabel}. Clean for PortWatch Lab runs; toggle on to restore it anytime.`}
+                    ? t("Windows loads winmm.dll beside {exe} even when LARP_NO_MODS=1 is set. Disable it safely (renames to winmm.dll.disabled) before clean PortWatch Lab runs.", { exe: exeLabel })
+                    : t("Safely renamed to winmm.dll.disabled beside {exe}. Clean for PortWatch Lab runs; toggle on to restore it anytime.", { exe: exeLabel })}
                 </span>
                 <span className="flat-row-sub mono" style={{ marginTop: 3 }}>
                   {modsState?.winmm_proxy_path ?? modsState?.winmm_proxy_disabled_path}
@@ -323,8 +323,8 @@ export function ModsView({
                   className="switch"
                   title={
                     hasActiveWinmm
-                      ? "Disable winmm.dll (rename to winmm.dll.disabled)"
-                      : "Re-enable winmm.dll"
+                      ? t("Disable winmm.dll (rename to winmm.dll.disabled)")
+                      : t("Re-enable winmm.dll")
                   }
                 >
                   <input
@@ -402,21 +402,21 @@ export function ModsView({
                 className={filter === "all" ? "active" : ""}
                 onClick={() => setFilter("all")}
               >
-                All ({mods.length})
+                {t("All")} ({mods.length})
               </button>
               <button
                 type="button"
                 className={filter === "active" ? "active" : ""}
                 onClick={() => setFilter("active")}
               >
-                Active ({enabledCount})
+                {t("Active")} ({enabledCount})
               </button>
               <button
                 type="button"
                 className={filter === "disabled" ? "active" : ""}
                 onClick={() => setFilter("disabled")}
               >
-                Disabled ({disabledCount})
+                {t("Disabled")} ({disabledCount})
               </button>
             </div>
 
@@ -426,7 +426,7 @@ export function ModsView({
               disabled={modsBusy || disabledCount === 0}
               onClick={() => onSetAllModsEnabled(true)}
             >
-              Enable All
+              {t("Enable All")}
             </button>
             <button
               type="button"
@@ -434,7 +434,7 @@ export function ModsView({
               disabled={modsBusy || enabledCount === 0}
               onClick={() => onSetAllModsEnabled(false)}
             >
-              Disable All
+              {t("Disable All")}
             </button>
           </div>
         </div>
@@ -480,7 +480,7 @@ export function ModsView({
                   setFilter("all");
                 }}
               >
-                Clear Filter
+                {t("Clear Filter")}
               </button>
             </div>
           ) : (
@@ -528,7 +528,7 @@ export function ModsView({
                     </span>
                     {!mod.enabled && (
                       <span style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 500 }}>
-                        Disabled
+                        {t("Disabled")}
                       </span>
                     )}
                   </span>
@@ -542,7 +542,7 @@ export function ModsView({
                     className="switch"
                     title={
                       mod.enabled
-                        ? `Disable ${mod.display_name} (rename to ${mod.file_name}.disabled)`
+                        ? t("Disable {name} (rename to {file}.disabled)", { name: mod.display_name, file: mod.file_name })
                         : `Enable ${mod.display_name}`
                     }
                   >
@@ -561,8 +561,8 @@ export function ModsView({
                     className="icon-btn"
                     disabled={modsBusy}
                     onClick={() => setPendingRemove(mod)}
-                    title={`Remove ${mod.file_name}`}
-                    aria-label={`Remove ${mod.file_name}`}
+                    title={t("Remove {file}", { file: mod.file_name })}
+                    aria-label={t("Remove {file}", { file: mod.file_name })}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -586,7 +586,7 @@ export function ModsView({
           }}
         >
           <span>
-            Active mods folder:{" "}
+            {t("Active mods folder:")}{" "}
             <span className="mono">{modsState?.active_mods_dir ?? "%LOCALAPPDATA%\\larp\\mods"}</span>
           </span>
           <span>
@@ -647,11 +647,11 @@ export function ModsView({
               }}
             >
               <div>
-                <span style={{ color: "var(--text-secondary)" }}>Folder: </span>
+                <span style={{ color: "var(--text-secondary)" }}>{t("Folder:")} </span>
                 {pendingRemove.path.replace(/[\\/][^\\/]+$/, "")}
               </div>
               <div>
-                <span style={{ color: "var(--text-secondary)" }}>File (1): </span>
+                <span style={{ color: "var(--text-secondary)" }}>{t("File (1):")} </span>
                 {pendingRemove.path}
               </div>
             </div>
@@ -662,7 +662,7 @@ export function ModsView({
                 disabled={modsBusy}
                 onClick={() => setPendingRemove(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -679,7 +679,7 @@ export function ModsView({
                   await onRemoveMod(target.path);
                 }}
               >
-                Remove File
+                {t("Remove File")}
               </button>
             </div>
           </div>

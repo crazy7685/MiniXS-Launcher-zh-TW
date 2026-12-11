@@ -29,7 +29,7 @@ export function FaqModal({ onOpenExternalUrl, onClose }: FaqModalProps) {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <HelpCircle size={17} strokeWidth={1.75} style={{ color: "var(--accent)" }} />
             <h2 id="faq-modal-title" className="modal-title" style={{ margin: 0 }}>
-              FAQ &amp; Common Fixes
+              {t("FAQ & Common Fixes")}
             </h2>
           </div>
           <button
@@ -166,7 +166,7 @@ export function FaqModal({ onOpenExternalUrl, onClose }: FaqModalProps) {
             <span>{t("Open playability.minixs.dev")}</span>
           </button>
           <button type="button" className="btn btn-primary" onClick={onClose}>
-            Got it
+            {t("Got it")}
           </button>
         </div>
       </div>

@@ -52,8 +52,9 @@ export function MemoryBudgetBar({
     breakdownParts.push(`Stream ${sign}${est.vramBreakdown.streamBudgetDeltaGb.toFixed(2)}`);
   }
 
-  const estimateDisclaimer =
-    "Estimated VRAM usage based on your console profile, resolution, Ray Tracing, and Frame Gen settings — actual usage varies by scene and background apps.";
+  const estimateDisclaimer = t(
+    "Estimated VRAM usage based on your console profile, resolution, Ray Tracing, and Frame Gen settings — actual usage varies by scene and background apps."
+  );
   const usableCapTitle = isWindows
     ? `${estimateDisclaimer} Usable Windows DXGI VRAM budget: ${formatGb(est.usableVramGb)} GB (~${Math.round(
         est.usableRatio * 100
@@ -93,7 +94,7 @@ export function MemoryBudgetBar({
               {formatGb(est.estimatedVramGb)} / {formatGb(est.usableVramGb)} GB
             </span>
             <span className={`mem-compact-pill is-${est.vramSeverity}`}>
-              {est.vramSeverity === "warn" ? "Tight — close background apps" : est.vramShortLabel}
+              {est.vramSeverity === "warn" ? t("Tight — close background apps") : est.vramShortLabel}
             </span>
           </div>
 
@@ -256,7 +257,7 @@ export function MemoryBudgetBar({
               className="btn mem-guidance-btn"
               onClick={onApplySeriesS1080}
             >
-              Use Series S (1080p)
+              {t("Use Series S (1080p)")}
             </button>
           )}
         </div>

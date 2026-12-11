@@ -55,26 +55,26 @@ function statusDotClass(status: CheckStatus): string {
 function helperLabel(action: string, status: CheckStatus, summary?: string): string {
   switch (action) {
     case "preload":
-      return "Warm Shaders (~4 min)";
+      return t("Warm Shaders (~4 min)");
     case "get-dlss":
-      return status === "ok" ? "Reinstall" : status === "corrupt" ? "Repair" : "Install DLSS";
+      return status === "ok" ? t("Reinstall") : status === "corrupt" ? t("Repair") : t("Install DLSS");
     case "get-fsr":
       return status === "ok"
-        ? "Reinstall"
+        ? t("Reinstall")
         : status === "corrupt"
-        ? "Repair"
-        : "Install FidelityFX SDK";
+        ? t("Repair")
+        : t("Install FidelityFX SDK");
     case "get-d3d12":
-      if (status === "ok") return "Reinstall";
-      if (status === "corrupt") return "Repair";
-      if (status === "warning" || summary?.includes("1.620+")) return "Update (1.620+)";
-      return "Install D3D12";
+      if (status === "ok") return t("Reinstall");
+      if (status === "corrupt") return t("Repair");
+      if (status === "warning" || summary?.includes("1.620+")) return t("Update (1.620+)");
+      return t("Install D3D12");
     case "get-mfg":
-      return "Install MFG";
+      return t("Install MFG");
     case "nv-profile":
-      return status === "ok" ? "Re-apply (Admin)" : "Shader Heap Fix (Admin)";
+      return status === "ok" ? t("Re-apply (Admin)") : t("Shader Heap Fix (Admin)");
     case "nv-profile-remove":
-      return "Revert";
+      return t("Revert");
     default:
       return action;
   }
@@ -116,17 +116,17 @@ export function SetupView({
         <div>
           <h1 className="view-title">{t("Setup & Preflight")}</h1>
           <p className="view-sub">
-            Verify your game folder read-only and install optional runtime components.
+            {t("Verify your game folder read-only and install optional runtime components.")}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {isBusy && (
             <button type="button" className="btn" onClick={onStopProcess}>
-              Stop Task
+              {t("Stop Task")}
             </button>
           )}
           <button type="button" className="btn" onClick={onRefreshPreflight}>
-            Recheck
+            {t("Recheck")}
           </button>
         </div>
       </div>
@@ -145,10 +145,10 @@ export function SetupView({
             }}
           >
             {preflight.title_dir_valid
-              ? "Verified"
+              ? t("Verified")
               : titleDirCorrupt
-              ? "Invalid folder layout"
-              : "Not selected"}
+              ? t("Invalid folder layout")
+              : t("Not selected")}
           </span>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -157,10 +157,10 @@ export function SetupView({
             readOnly
             className="input mono"
             style={{ flex: 1 }}
-            value={config.title_exe ?? config.title_dir ?? "No game folder or executable selected"}
+            value={config.title_exe ?? config.title_dir ?? t("No game folder or executable selected")}
           />
           <button type="button" className="btn btn-primary" onClick={onPickTitleDir}>
-            Browse Game Folder...
+            {t("Browse Game Folder...")}
           </button>
           <button
             type="button"
@@ -168,7 +168,7 @@ export function SetupView({
             onClick={onPickTitleExe}
             title={t("Select your Xbox/GDK game .exe directly (NOT MiniXS.exe or MiniVI.exe)")}
           >
-            Pick Game .exe...
+            {t("Pick Game .exe...")}
           </button>
         </div>
         <span className="flat-row-sub">
@@ -258,7 +258,7 @@ export function SetupView({
                       title={t("Revert NVIDIA Shader Heap profile via Administrator UAC (nv-profile --remove)")}
                       onClick={() => onRunHelper("nv-profile-remove")}
                     >
-                      Revert
+                      {t("Revert")}
                     </button>
                   )}
                 </div>
@@ -277,12 +277,11 @@ export function SetupView({
                   <span className="flat-row-title">{t("MFG Unlocker (Optional, RTX 20 / 30 / 40)")}</span>
                   <span className="flat-row-sub" style={{ color: "var(--text-primary)" }}>
                     {preflight.mfg_unlocker_installed
-                      ? "Installed (MFGUnlocker.dll verified)"
-                      : "Not installed (optional)"}
+                      ? t("Installed (MFGUnlocker.dll verified)")
+                      : t("Not installed (optional)")}
                   </span>
                   <span className="flat-row-sub">
-                    Unlocks NVIDIA Streamline Multi-Frame Generation (2x&ndash;4x) on RTX 20/30/40
-                    cards. Enable in Settings &rarr; Frame Generation.
+                    {t("Unlocks NVIDIA Streamline Multi-Frame Generation (2x–4x) on RTX 20/30/40 cards. Enable in Settings → Frame Generation.")}
                   </span>
                 </div>
               </div>
@@ -292,7 +291,7 @@ export function SetupView({
                 disabled={isBusy || !preflight.build_valid}
                 onClick={() => onRunHelper("get-mfg")}
               >
-                {preflight.mfg_unlocker_installed ? "Reinstall" : "Install MFG"}
+                {preflight.mfg_unlocker_installed ? t("Reinstall") : t("Install MFG")}
               </button>
             </div>
           )}
@@ -338,7 +337,7 @@ export function SetupView({
         {preflight.mod_proxy_dlls.length > 0 && (
           <div className="notice-strip" style={{ marginTop: 8 }}>
             <span>
-              Proxy DLLs beside build:{" "}
+              {t("Proxy DLLs beside build:")}{" "}
               <span className="mono">{preflight.mod_proxy_dlls.join(", ")}</span>
             </span>
           </div>

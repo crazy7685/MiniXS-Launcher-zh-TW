@@ -29,7 +29,7 @@ interface SavesViewProps {
 
 function formatSaveModified(folder: SaveFolderInfo): string {
   if (!folder.exists || folder.modified_epoch_secs === 0) {
-    return "Not created yet";
+    return t("Not created yet");
   }
   const dateStr = new Date(folder.modified_epoch_secs * 1000).toLocaleString(undefined, {
     month: "short",
@@ -38,7 +38,9 @@ function formatSaveModified(folder: SaveFolderInfo): string {
     hour: "2-digit",
     minute: "2-digit",
   });
-  return `Modified ${dateStr} · ${folder.file_count} file${folder.file_count === 1 ? "" : "s"}`;
+  return folder.file_count === 1
+    ? t("Modified {date} · {count} file", { date: dateStr, count: folder.file_count })
+    : t("Modified {date} · {count} files", { date: dateStr, count: folder.file_count });
 }
 
 export function SavesView({
@@ -91,7 +93,7 @@ export function SavesView({
             title={t("Copy your current local save files into a timestamped backup folder")}
           >
             <Save size={14} />
-            <span>{saveBackupBusy ? "Working..." : "Quick Backup"}</span>
+            <span>{saveBackupBusy ? t("Working...") : t("Quick Backup")}</span>
           </button>
           <button
             type="button"
@@ -139,7 +141,7 @@ export function SavesView({
           <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 260 }}>
             <Info size={15} strokeWidth={1.9} style={{ color: "var(--accent)", flexShrink: 0 }} />
             <span style={{ fontSize: 12.5, color: "var(--text-primary)", lineHeight: 1.45 }}>
-              <strong>{t("Coming from another build or port?")}</strong> Use{" "}
+              <strong>{t("Coming from another build or port?")}</strong> {t("Use")}{" "}
               <strong>{t("Import Folder")}</strong> to bring over saves &mdash; your current saves are
               backed up automatically.
             </span>
@@ -151,7 +153,7 @@ export function SavesView({
             onClick={() => setComingFromPortOpen((v) => !v)}
           >
             {comingFromPortOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-            <span>{comingFromPortOpen ? "Hide steps" : "Import steps"}</span>
+            <span>{comingFromPortOpen ? t("Hide steps") : t("Import steps")}</span>
           </button>
         </div>
         {comingFromPortOpen && (
@@ -218,7 +220,7 @@ export function SavesView({
                 ))}
               </select>
               <button type="button" className="btn" onClick={onPickDataDir}>
-                Browse...
+                {t("Browse...")}
               </button>
               {settings.data_dir && (
                 <button
@@ -227,7 +229,7 @@ export function SavesView({
                   onClick={() => onSelectSaveDir(null)}
                   title={`Reset to ${defaultDataDir}`}
                 >
-                  Reset
+                  {t("Reset")}
                 </button>
               )}
             </div>
@@ -257,7 +259,7 @@ export function SavesView({
                   title={`Import into ${activePath}\\7952987A\\saves (auto-backs up current saves first)`}
                 >
                   <Upload size={13} />
-                  <span>{src.kind === "larpcity" ? "Import LarpCity Saves" : "Migrate v1 Saves"}</span>
+                  <span>{src.kind === "larpcity" ? t("Import LarpCity Saves") : t("Migrate v1 Saves")}</span>
                 </button>
               </div>
             ))}
@@ -272,7 +274,7 @@ export function SavesView({
             Local Save Backups ({saveBackups.length})
           </h2>
           <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-            Restoring or importing automatically backs up your current saves first.
+            {t("Restoring or importing automatically backs up your current saves first.")}
           </span>
         </div>
 

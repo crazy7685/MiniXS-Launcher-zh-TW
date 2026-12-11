@@ -208,7 +208,7 @@ export function ControlsKeybindsSection({
       e.stopPropagation();
       if (e.code === "Escape") {
         setListeningKey(null);
-        setStatusNote("Rebind cancelled.");
+        setStatusNote(t("Rebind cancelled."));
         return;
       }
       if (e.code === "Delete") {
@@ -254,7 +254,7 @@ export function ControlsKeybindsSection({
       onLayoutSynced?.(layout);
       setStatusNote(
         layout === "auto"
-          ? "Switched keyboard layout to Auto (physical scancodes — works natively on QWERTY/AZERTY/QWERTZ)."
+          ? t("Switched keyboard layout to Auto (physical scancodes — works natively on QWERTY/AZERTY/QWERTZ).")
           : `Applied ${layout.toUpperCase()} layout to controls.ini.`
       );
     } catch (err) {
@@ -273,8 +273,8 @@ export function ControlsKeybindsSection({
       onScrollZoomSynced?.(enabled);
       setStatusNote(
         enabled
-          ? "Enabled sniper/marksman scroll-wheel zoom in controls.ini."
-          : "Disabled sniper/marksman scroll-wheel zoom in controls.ini."
+          ? t("Enabled sniper/marksman scroll-wheel zoom in controls.ini.")
+          : t("Disabled sniper/marksman scroll-wheel zoom in controls.ini.")
       );
     } catch (err) {
       setStatusNote(`Could not save scroll_scope_zoom: ${err}`);
@@ -349,7 +349,7 @@ export function ControlsKeybindsSection({
                 }}
                 title={t("Click to rebind (press any key or mouse button; Esc cancels, Del clears)")}
               >
-                {isListening ? "Press key / mouse..." : isUnbound ? "Unbound" : val}
+                {isListening ? t("Press key / mouse...") : isUnbound ? t("Unbound") : val}
               </button>
             </div>
           );
@@ -362,10 +362,10 @@ export function ControlsKeybindsSection({
   const scrollScopeZoom = controlsState?.scroll_scope_zoom ?? true;
   const activeProfileLabel =
     controlsState?.profile === "classic"
-      ? "Standard FPS"
+      ? t("Standard FPS")
       : controlsState?.profile === "custom"
       ? "Custom"
-      : "Standard";
+      : t("Standard");
 
   return (
     <div
@@ -419,7 +419,7 @@ export function ControlsKeybindsSection({
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)" }}>
-                Keyboard Layout:
+                {t("Keyboard Layout:")}
               </span>
               <div className="seg">
                 {(["auto", "qwerty", "azerty", "qwertz"] as const).map((lay) => (
@@ -464,7 +464,7 @@ export function ControlsKeybindsSection({
                 className="btn"
                 style={{ height: 28, padding: "0 9px", fontSize: 11.5 }}
                 onClick={() => api.openControlsIniFolder().catch(() => {})}
-                title={controlsState?.path ?? "Open controls.ini folder"}
+                title={controlsState?.path ?? t("Open controls.ini folder")}
               >
                 <FolderOpen size={12} />
                 <span>{t("Open File")}</span>
@@ -489,7 +489,7 @@ export function ControlsKeybindsSection({
             <div className="flat-row" style={{ padding: "7px 2px" }}>
               <div className="flat-row-main">
                 <span className="flat-row-title" style={{ fontSize: 12.5 }}>
-                  Scroll-Wheel Scope Zoom
+                  {t("Scroll-Wheel Scope Zoom")}
                 </span>
                 <span className="flat-row-sub" style={{ fontSize: 11.5 }}>
                   Zoom sniper/marksman scopes with the mouse scroll wheel (
@@ -546,9 +546,9 @@ export function ControlsKeybindsSection({
             </div>
           )}
 
-          {renderGroup("Movement", MOVEMENT_ROWS)}
-          {renderGroup("Actions & Combat", ACTION_ROWS)}
-          {renderGroup("Navigation & Menus", NAV_ROWS)}
+          {renderGroup(t("Movement"), MOVEMENT_ROWS)}
+          {renderGroup(t("Actions & Combat"), ACTION_ROWS)}
+          {renderGroup(t("Navigation & Menus"), NAV_ROWS)}
 
           <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 6 }}>
             <button
@@ -570,7 +570,7 @@ export function ControlsKeybindsSection({
               {vehicleFlightOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               <span>{t("Vehicle, Puzzle Drag & Aircraft Flight Keys")}</span>
             </button>
-            {vehicleFlightOpen && renderGroup("Vehicle & Flight", VEHICLE_FLIGHT_ROWS)}
+            {vehicleFlightOpen && renderGroup(t("Vehicle & Flight"), VEHICLE_FLIGHT_ROWS)}
           </div>
         </div>
       )}
