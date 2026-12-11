@@ -4,7 +4,7 @@
 # 編出 Windows 中文版，讓 Gao 不用每次手動找人重翻。
 #
 # 觸發：
-#   - 每週一 03:00 UTC 定時檢查上游最新 release
+#   - 每天 03:00 UTC 定時檢查上游最新 release（2026-12-11 Gao 要求由每週一改為每天）
 #   - 手動 workflow_dispatch（可指定上游 tag，例如 v0.2.18）
 #
 # 流程：
@@ -34,7 +34,7 @@ name: Auto zh-TW Update
 
 on:
   schedule:
-    - cron: "0 3 * * 1" # 每週一 03:00 UTC
+    - cron: "0 3 * * *" # 每天 03:00 UTC（台北時間 11:00）
   workflow_dispatch:
     inputs:
       upstream_tag:
