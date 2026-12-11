@@ -1,0 +1,60 @@
+# MiniXS Launcher 繁體中文版 — 一鍵雲端建置（給 Gao 用）
+#
+# 用途：第一次拿到中文版 exe，不用在自己電腦裝 Git / Node / Rust / VS。
+# 只要把這份原始碼推到 GitHub，跑這個 workflow，GitHub 雲端的 Windows
+# 電腦就會幫你編出中文版 portable exe。
+#
+# 觸發：Actions → Build zh-TW Windows exe → Run workflow（手動）
+# 產物：Artifacts → minixs-launcher-zh-tw-windows
+#       裡面有 MiniVI-Launcher-portable.exe + SHA256SUMS.txt，保留 30 天。
+# 注意：這只是建置，不會公開發布 Release，也不會動到你電腦上的舊版。
+name: Build zh-TW Windows exe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-zh-tw:
+    name: Build zh-TW Windows exe
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Verify frontend build (zh-TW)
+        run: npm run build
+
+      - name: Build Windows portable exe (no bundle)
+        run: npx tauri build --no-bundle
+
+      - name: Prepare artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          Copy-Item "src-tauri/target/release/minivi-launcher.exe" "release-assets/MiniVI-Launcher-portable-zh-TW.exe"
+          $h = (Get-FileHash "release-assets/MiniVI-Launcher-portable-zh-TW.exe" -Algorithm SHA256).Hash.ToLower()
+          "$h  MiniVI-Launcher-portable-zh-TW.exe" | Out-File -FilePath "release-assets/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Upload Windows exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minixs-launcher-zh-tw-windows
+          path: |
+            release-assets/MiniVI-Launcher-portable-zh-TW.exe
+            release-assets/SHA256SUMS.txt
+          retention-days: 30

@@ -1,0 +1,174 @@
+# MiniXS Launcher 繁體中文版 — 自動更新管線
+#
+# 目的：上游 Androtim/MiniXS-Launcher 出新版時，自動把繁中翻譯重套上去、
+# 編出 Windows 中文版，讓 Gao 不用每次手動找人重翻。
+#
+# 觸發：
+#   - 每週一 03:00 UTC 定時檢查上游最新 release
+#   - 手動 workflow_dispatch（可指定上游 tag，例如 v0.2.18）
+#
+# 流程：
+#   1. 查上游最新 tag；若與目前 package.json 版本相同，直接結束（沒有新版）。
+#   2. 開一條 update/<tag> 分支，取上游該 tag 的原始碼，
+#      但保留本倉庫的翻譯資產：src/locales/zh-TW.json、src/i18n.ts、
+#      src/i18n-context.tsx、scripts/、.github/workflows/auto-zh-tw.yml、
+#      README_ZH-TW.md（這些檔案上游沒有，是中文版自己的）。
+#   3. 跑 scripts/apply-zh-tw.py 把字典裡已有的翻譯重套到新版元件上；
+#      跑 scripts/check-missing-zh-tw.py 產出 missing-translations.md。
+#   4. 跑 npm run build（前端編譯）。編不過就停在這裡、開 issue，不會產出壞的 exe。
+#   5. 在 windows-latest 上跑 npx tauri build，產出中文版 portable exe。
+#   6. 產物只做成 DRAFT release（不自動公開發布）+ 上傳 missing-translations.md；
+#      若有缺翻譯，自動開一個 issue 列出清單，等人工補翻後再手動發布。
+#
+# 誠實說明（重要）：
+# - 新字串無法 100% 全自動翻得準：機器翻譯品質不穩，且本專案不呼叫付費翻譯 API，
+#   所以新字串在 DRAFT 版裡先以英文 fallback 顯示，絕不會破版，等人工補翻。
+# - 這個 workflow 在本機 Linux VM 上沒有實際跑通過（沒有 GitHub 帳號/fork 可推），
+#   檔案是按上游現有 release.yml 的 Windows 建置步驟對照寫的；
+#   啟用方式見 README_ZH-TW.md「自動更新」一節：在 fork 上開 Actions、手動跑一次，
+#   看到 DRAFT release 與 artifact 產出，才算跑通。
+# - 內建自動更新仍指向官方英文 release（見 src-tauri/src/updater.rs），
+#   除非把該檔的 release URL 改指到中文版 fork，否則啟動器內的「檢查更新」
+#   仍會下載回英文官方版。改指之前，請先看 README_ZH-TW.md 的說明與風險。
+name: Auto zh-TW Update
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # 每週一 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: "上游 tag（留空 = 自動查最新 release，例如 v0.2.18）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check-upstream:
+    name: Check upstream & rebuild zh-TW
+    runs-on: windows-latest
+    steps:
+      - name: Checkout zh-TW branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find latest upstream tag
+        id: upstream
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.upstream_tag }}
+        run: |
+          if ($env:INPUT_TAG) { $tag = $env:INPUT_TAG } else {
+            $tag = (gh api repos/Androtim/MiniXS-Launcher/releases/latest --jq .tag_name)
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $current = (Get-Content package.json | ConvertFrom-Json).version
+          "current=v$current" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($tag -eq "v$current") { "is_new=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+          else { "is_new=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+
+      - name: Stop if already up to date
+        if: steps.upstream.outputs.is_new != 'true'
+        run: echo "Already on ${{ steps.upstream.outputs.current }}, nothing to do."
+
+      - name: Rebase onto upstream tag, keeping zh-TW assets
+        if: steps.upstream.outputs.is_new == 'true'
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.upstream.outputs.tag }}"
+          git remote add upstream https://github.com/Androtim/MiniXS-Launcher.git
+          git fetch upstream $tag
+          # 先備份中文版自己的檔案
+          New-Item -ItemType Directory -Force -Path $env:TEMP\zh-tw-keep | Out-Null
+          Copy-Item src/locales/zh-TW.json $env:TEMP\zh-tw-keep\
+          Copy-Item src/i18n.ts $env:TEMP\zh-tw-keep\
+          Copy-Item src/i18n-context.tsx $env:TEMP\zh-tw-keep\
+          Copy-Item -Recurse scripts $env:TEMP\zh-tw-keep\scripts
+          Copy-Item README_ZH-TW.md $env:TEMP\zh-tw-keep\
+          Copy-Item .github/workflows/auto-zh-tw.yml $env:TEMP\zh-tw-keep\
+          git checkout -b "update/$tag" "upstream/$tag"
+          # 還原中文版資產
+          New-Item -ItemType Directory -Force -Path src/locales | Out-Null
+          Copy-Item $env:TEMP\zh-tw-keep\zh-TW.json src/locales\
+          Copy-Item $env:TEMP\zh-tw-keep\i18n.ts src\
+          Copy-Item $env:TEMP\zh-tw-keep\i18n-context.tsx src\
+          Copy-Item -Recurse -Force $env:TEMP\zh-tw-keep\scripts scripts
+          Copy-Item $env:TEMP\zh-tw-keep\README_ZH-TW.md .
+          Copy-Item $env:TEMP\zh-tw-keep\auto-zh-tw.yml .github/workflows\
+          git add -A; git commit -m "chore(zh-TW): rebase onto upstream $tag, keep zh-TW assets" --allow-empty
+
+      - name: Setup Node.js
+        if: steps.upstream.outputs.is_new == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable
+        if: steps.upstream.outputs.is_new == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        if: steps.upstream.outputs.is_new == 'true'
+        run: npm ci
+
+      - name: Re-apply zh-TW translations
+        if: steps.upstream.outputs.is_new == 'true'
+        run: python scripts/apply-zh-tw.py
+
+      - name: Check missing translations
+        id: missing
+        if: steps.upstream.outputs.is_new == 'true'
+        shell: pwsh
+        run: |
+          python scripts/check-missing-zh-tw.py --output missing-translations.md
+          if ($LASTEXITCODE -eq 0) { "has_missing=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+          else { "has_missing=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 }
+
+      - name: Verify frontend build
+        if: steps.upstream.outputs.is_new == 'true'
+        run: npm run build
+
+      - name: Build Windows portable exe
+        if: steps.upstream.outputs.is_new == 'true'
+        run: npx tauri build
+
+      - name: Upload missing-translations list
+        if: steps.upstream.outputs.is_new == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: missing-translations-${{ steps.upstream.outputs.tag }}
+          path: missing-translations.md
+
+      - name: Upload Windows exe artifact
+        if: steps.upstream.outputs.is_new == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: minixs-launcher-zh-tw-${{ steps.upstream.outputs.tag }}-windows
+          path: src-tauri/target/release/bundle/**/*.exe
+          if-no-files-found: error
+
+      - name: Create DRAFT zh-TW release (not published)
+        if: steps.upstream.outputs.is_new == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.upstream.outputs.tag }}-zh-tw" `
+            --draft `
+            --title "MiniXS Launcher ${{ steps.upstream.outputs.tag }} 繁體中文版（草稿）" `
+            --notes "上游 ${{ steps.upstream.outputs.tag }} + 繁體中文翻譯。缺翻譯字串先以英文顯示，詳見 missing-translations.md。請人工補翻、測試後再手動發布。" `
+            src-tauri/target/release/bundle/*/*.exe
+
+      - name: Open issue if translations are missing
+        if: steps.upstream.outputs.is_new == 'true' && steps.missing.outputs.has_missing == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --title "補翻：${{ steps.upstream.outputs.tag }} 缺翻譯清單" `
+            --body-file missing-translations.md `
+            --label "zh-TW,translation"
