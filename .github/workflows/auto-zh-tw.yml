@@ -4,7 +4,7 @@
 # 編出 Windows 中文版，讓 Gao 不用每次手動找人重翻。
 #
 # 觸發：
-#   - 每天 03:00 UTC 定時檢查上游最新 release（2026-12-11 Gao 要求由每週一改為每天）
+#   - 每日排程已於 2026-12-13 停用（Gao 改用 VODKA，不再維護 MiniXS）
 #   - 手動 workflow_dispatch（可指定上游 tag，例如 v0.2.18）
 #
 # 流程：
@@ -33,8 +33,7 @@
 name: Auto zh-TW Update
 
 on:
-  schedule:
-    - cron: "0 3 * * *" # 每天 03:00 UTC（台北時間 11:00）
+  # 每日排程已於 2026-12-13 停用（Gao 改用 VODKA）；需要時手動觸發即可
   workflow_dispatch:
     inputs:
       upstream_tag:
@@ -81,8 +80,11 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ steps.upstream.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/Androtim/MiniXS-Launcher.git
-          git fetch upstream $tag
+          # fetch 單一 tag 只會建立 refs/tags/<tag>，不會有 upstream/<tag> 這個 ref
+          git fetch upstream "refs/tags/${tag}:refs/tags/${tag}"
           # 先備份中文版自己的檔案
           New-Item -ItemType Directory -Force -Path $env:TEMP\zh-tw-keep | Out-Null
           Copy-Item src/locales/zh-TW.json $env:TEMP\zh-tw-keep\
@@ -91,7 +93,8 @@ jobs:
           Copy-Item -Recurse scripts $env:TEMP\zh-tw-keep\scripts
           Copy-Item README_ZH-TW.md $env:TEMP\zh-tw-keep\
           Copy-Item .github/workflows/auto-zh-tw.yml $env:TEMP\zh-tw-keep\
-          git checkout -b "update/$tag" "upstream/$tag"
+          Copy-Item .github/workflows/build-zh-tw.yml $env:TEMP\zh-tw-keep\
+          git checkout -b "update/$tag" "$tag"
           # 還原中文版資產
           New-Item -ItemType Directory -Force -Path src/locales | Out-Null
           Copy-Item $env:TEMP\zh-tw-keep\zh-TW.json src/locales\
@@ -100,6 +103,7 @@ jobs:
           Copy-Item -Recurse -Force $env:TEMP\zh-tw-keep\scripts scripts
           Copy-Item $env:TEMP\zh-tw-keep\README_ZH-TW.md .
           Copy-Item $env:TEMP\zh-tw-keep\auto-zh-tw.yml .github/workflows\
+          Copy-Item $env:TEMP\zh-tw-keep\build-zh-tw.yml .github/workflows\
           git add -A; git commit -m "chore(zh-TW): rebase onto upstream $tag, keep zh-TW assets" --allow-empty
 
       - name: Setup Node.js
@@ -136,7 +140,20 @@ jobs:
 
       - name: Build Windows portable exe
         if: steps.upstream.outputs.is_new == 'true'
-        run: npx tauri build
+        # 與已驗證成功的 build-zh-tw.yml 相同：--no-bundle，產物在 target/release
+        run: npx tauri build --no-bundle
+
+      - name: Prepare artifact
+        if: steps.upstream.outputs.is_new == 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          # 上游若改名（minivi-launcher.exe → 其他），抓 target/release 頂層最大的 exe
+          $exe = Get-ChildItem "src-tauri/target/release/*.exe" | Sort-Object Length -Descending | Select-Object -First 1
+          if (-not $exe) { throw "target/release 下找不到 exe" }
+          Copy-Item $exe.FullName "release-assets/MiniVI-Launcher-portable-zh-TW.exe"
+          $h = (Get-FileHash "release-assets/MiniVI-Launcher-portable-zh-TW.exe" -Algorithm SHA256).Hash.ToLower()
+          "$h  MiniVI-Launcher-portable-zh-TW.exe" | Out-File -FilePath "release-assets/SHA256SUMS.txt" -Encoding ascii
 
       - name: Upload missing-translations list
         if: steps.upstream.outputs.is_new == 'true'
@@ -150,25 +167,31 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: minixs-launcher-zh-tw-${{ steps.upstream.outputs.tag }}-windows
-          path: src-tauri/target/release/bundle/**/*.exe
+          path: |
+            release-assets/MiniVI-Launcher-portable-zh-TW.exe
+            release-assets/SHA256SUMS.txt
           if-no-files-found: error
 
       - name: Create DRAFT zh-TW release (not published)
         if: steps.upstream.outputs.is_new == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
         run: |
+          # pwsh 不會替原生指令展開 glob，路徑要寫死（與 Prepare artifact 一致）
           gh release create "${{ steps.upstream.outputs.tag }}-zh-tw" `
             --draft `
             --title "MiniXS Launcher ${{ steps.upstream.outputs.tag }} 繁體中文版（草稿）" `
             --notes "上游 ${{ steps.upstream.outputs.tag }} + 繁體中文翻譯。缺翻譯字串先以英文顯示，詳見 missing-translations.md。請人工補翻、測試後再手動發布。" `
-            src-tauri/target/release/bundle/*/*.exe
+            release-assets/MiniVI-Launcher-portable-zh-TW.exe `
+            release-assets/SHA256SUMS.txt
 
       - name: Open issue if translations are missing
         if: steps.upstream.outputs.is_new == 'true' && steps.missing.outputs.has_missing == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
         run: |
+          # 不加 --label：倉庫若沒有該 label，gh issue create 會直接失敗
           gh issue create --title "補翻：${{ steps.upstream.outputs.tag }} 缺翻譯清單" `
-            --body-file missing-translations.md `
-            --label "zh-TW,translation"
+            --body-file missing-translations.md
